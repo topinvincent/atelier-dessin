@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Désinstaller Pilou</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffcfe2,#2d1b40);--ink:light-dark(#4a2545,#ffe9f3);--card:light-dark(#fff,#48305f)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.5 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif}main{max-width:620px;margin:auto;padding:40px 20px 60px}h1{font-size:36px;line-height:1.1;margin:0 0 12px}h2{font-size:22px;margin:32px 0 8px}
+#etat{background:var(--card);border-radius:24px;padding:18px 22px;margin:20px 0}#etat p{margin:0 0 6px}#etat p:last-child{margin:0}button{font:inherit;min-height:52px;padding:10px 24px;border:0;border-radius:26px;background:#d93a7c;color:#fff}button:disabled{opacity:.4}:focus-visible{outline:3px solid #4a6cf0;outline-offset:3px}</style></head><body><main>
+<h1>Désinstaller Pilou</h1><p>Cette page efface ce que Pilou a gardé dans ce navigateur : son cerveau téléchargé, ses profils et ses souvenirs. Les films du Studio Dessin Animé, les dessins de l'Atelier et tes autres applis ne sont pas touchés.</p>
+<div id="etat" aria-live="polite"><p>Je regarde ce qu'il reste…</p></div><button id="ok" disabled>Effacer Pilou</button>
+<h2>Si Pilou a une icône sur l'écran d'accueil</h2><p>L'iPad range à part la mémoire de cette icône. Garde le doigt dessus, puis choisis « Supprimer l'app » et « Supprimer ». Sa mémoire part avec elle.</p>
+<script>{
+const E=document.getElementById('etat'),B=document.getElementById('ok');
+// uniquement les noms utilisés par Pilou et par son cerveau (WebLLM) : toutes les applis de ce site partagent la même mémoire
+const aPilou=n=>/^pilou-/.test(n)||/^(webllm|tvmjs)/.test(n);
+const place=async()=>{try{return(await navigator.storage.estimate()).usage||0}catch{return 0}};
+const mo=n=>n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' Go':Math.round(n/1e6)+' Mo';
+const liste=async()=>{const c=[],l=[],d=[],h=[];let sw=[],f=0,o=0;try{for(const n of await caches.keys())if(aPilou(n)){c.push(n);for(const q of await(await caches.open(n)).keys()){f++;const r=await caches.match(q,{cacheName:n});o+=+(r?.headers.get('content-length')||0)}}}catch{}
+ try{for(let i=0;i<localStorage.length;i++)if(aPilou(localStorage.key(i)))l.push(localStorage.key(i))}catch{}
+ try{for(const b of await indexedDB.databases())if(aPilou(b.name))d.push(b.name)}catch{}
+ try{sw=(await navigator.serviceWorker.getRegistrations()).filter(r=>new URL(r.scope).pathname.endsWith('/studio-dessin-anime/pilou/'))}catch{}
+ try{const R=await navigator.storage.getDirectory();for await(const n of R.keys())if(aPilou(n))h.push(n)}catch{}
+ return{c,l,d,h,sw,f,o,rien:!c.length&&!l.length&&!d.length&&!h.length&&!sw.length}};
+const dit=(...t)=>E.replaceChildren(...t.map(x=>{const p=document.createElement('p');p.textContent=x;return p}));
+const voir=async()=>{const x=await liste();B.disabled=x.rien;if(x.rien)dit("Il n'y a plus rien de Pilou dans ce navigateur.");else dit(...[x.f&&`${x.f} fichiers téléchargés${x.o>1e6?', environ '+mo(x.o):''}.`,x.l.length&&`${x.l.length} éléments de profils et de souvenirs.`,(x.d.length||x.h.length)&&'Des fichiers de travail.',x.sw.length&&'Son fonctionnement hors connexion.'].filter(Boolean));return x};
+B.onclick=async()=>{B.disabled=true;dit("J'efface…");const x=await liste(),a=await place();
+ for(const r of x.sw)await r.unregister().catch(()=>{});for(const n of x.c)await caches.delete(n).catch(()=>{});
+ for(const k of x.l)try{localStorage.removeItem(k)}catch{}for(const n of x.d)await new Promise(r=>{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=r});
+ for(const n of x.h)try{await(await navigator.storage.getDirectory()).removeEntry(n,{recursive:true})}catch{}
+ const y=await liste(),b=await place();B.disabled=y.rien;if(y.rien)dit('C\'est fait, Pilou est effacé.',...(a-b>1e6?[`${mo(a-b)} libérés.`]:[]));else dit("Il reste quelque chose. Ferme les autres onglets de Pilou, puis réessaie.")};
+voir();
+}</script></main></body></html>
