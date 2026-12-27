@@ -103,7 +103,7 @@ dialog .row{justify-content:center}dialog p{margin-bottom:14px}
  <div id="libUI" hidden><div class="row find"><input id="q" type="search" placeholder="Chercher : dragon, pizza, fusée…" aria-label="Chercher un modèle" autocomplete="off"><button class="go" id="luck">Surprise !</button></div>
  <div id="cats" class="cats"></div><div id="libG" class="grid six"></div><p class="none" id="libE" hidden>Aucun modèle ne porte ce nom. Essaie un mot plus simple.</p><div class="row mid"><button id="more">Voir plus de modèles</button></div></div></section>
  <h2>Mes dessins</h2><div id="album" class="grid"></div><p class="none" id="empty">Ton album est vide pour l'instant. Termine un dessin et il apparaîtra ici.</p>
- <p class="src">Modèles de la grande bibliothèque : <a href="https://openmoji.org">OpenMoji</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, découpés en étapes. Noms : emojibase, licence MIT.</p>
+ <p class="src">Modèles de la grande bibliothèque : <a href="https://openmoji.org">OpenMoji</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, découpés en étapes. Noms : emojibase, licence MIT. Dessin des photos, calculé sur l'appareil : Informative Drawings, TEED et ONNX Runtime (licence MIT), U²-Net (licence Apache 2.0).</p>
 </main>
 <main id="work" hidden>
  <section id="side">
@@ -124,7 +124,7 @@ dialog .row{justify-content:center}dialog p{margin-bottom:14px}
 <dialog id="dlgP"><h2>Prépare ta photo</h2><p id="pMsg">Glisse la photo et zoome pour que le sujet remplisse le carré.</p>
 <div class="duo"><canvas id="pC" width="600" height="600" aria-label="Cadrage de la photo"></canvas><svg id="pS" class="art" viewBox="0 0 1000 1000" role="img" aria-label="Aperçu du dessin"></svg></div>
 <label class="zoom">Zoom<input id="pZ" type="range" min="1" max="5" step="0.02" value="1"></label>
-<div class="row" id="pN" role="group" aria-label="Niveau de détail"><button data-n="simple">Simple</button><button data-n="moyen">Moyen</button><button data-n="fin">Détaillé</button></div>
+<div class="row" id="pN" role="group" aria-label="Niveau de détail"><button data-n="simple">Simple</button><button data-n="moyen">Moyen</button><button data-n="fin">Détaillé</button><button id="pF" hidden>Garder le fond</button></div>
 <p id="pI" aria-live="polite"></p><p class="tiny">La photo reste sur cet appareil.</p><div class="row"><button id="pX">Annuler</button><button class="go" id="pOk">C'est parti !</button></div></dialog>
 <dialog id="dlgN"><h2>Qui dessine ici ?</h2><div class="names"><label>Pour la plus jeune (guidage trait par trait)<input id="n0" maxlength="24" autocomplete="off"></label><label>Pour la plus grande (quadrillage et esquisse)<input id="n1" maxlength="24" autocomplete="off"></label><label id="vL">Voix qui lit les consignes<select id="vS"></select></label></div><p>Ces réglages restent sur cet appareil.</p><div class="row"><button id="vT">Écouter la voix</button><button id="nNo">Annuler</button><button class="go" id="nOk">Enregistrer</button></div></dialog>
 <dialog id="dlg"><h2 id="dT"></h2><p id="dP"></p><img id="dI" alt="Ton dessin"><div class="row" id="dB"></div></dialog>
@@ -205,7 +205,7 @@ add('portrait','Portrait manga',4,[["Trace le visage : deux joues rondes qui fin
 const P=(d,c='',st='')=>`<path class="${c}" ${st} d="${d}"/>`;
 // tout passe en pastel, sauf les teintes très sombres qui prennent la couleur du trait
 const pas=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return v[0]+v[1]+v[2]<190?'#4a2545':'#'+v.map(x=>Math.round(x+(255-x)*.3).toString(16).padStart(2,'0')).join('')};
-const full=l=>(l.fd?`<image href="${l.fd}" width="1000" height="1000"/>`:'')+l.f.map(([h,d,w])=>[h.length===4?h:pas(h),d,w]).map(([c,d,w])=>P(d,'f',w?`style="stroke:${c};stroke-width:${w}"`:`style="fill:${c};stroke:${c}"`)).join('')+l.s.flatMap(s=>s[1]).map(d=>P(d)).join('');
+const full=l=>(l.fd?`<image href="${l.fd}" width="1000" height="1000"/>`:l.ph?`<image href="${l.ph}" width="1000" height="1000" opacity=".35"/>`:'')+l.f.map(([h,d,w])=>[h.length===4?h:pas(h),d,w]).map(([c,d,w])=>P(d,'f',w?`style="stroke:${c};stroke-width:${w}"`:`style="fill:${c};stroke:${c}"`)).join('')+l.s.flatMap(s=>s[1]).map(d=>P(d)).join('');
 const pic=l=>`<svg class="art" viewBox="0 0 1000 1000" aria-hidden="true">${full(l)}</svg>`;
 /* ---------- mémoire de l'appareil ---------- */
 const mem={draft:new Map,done:new Map};
@@ -229,81 +229,95 @@ $('who').onclick=e=>{const b=e.target.closest('[data-w]');if(b){who=b.dataset.w;
 $('names').onclick=()=>{noms.forEach((n,i)=>$('n'+i).value=n);listeVoix();$('dlgN').showModal()};$('nNo').onclick=()=>$('dlgN').close();
 $('nOk').onclick=()=>{noms=NOMS.map((d,i)=>$('n'+i).value.trim()||d);try{localStorage.setItem('atelier-noms',JSON.stringify(noms));if($('vS').value&&$('vS').value!==fr()[0]?.voiceURI||voix){voix=$('vS').value;localStorage.setItem('atelier-voix',voix)}}catch{}$('dlgN').close();home()};
 $('free').onclick=()=>go('libre');
-/* ---------- photo → dessin : tout se calcule sur l'appareil, la photo n'est envoyée nulle part ----------
-   1. on lisse, 2. on regroupe les couleurs, 3. on fusionne les petites zones et celles sans vrai bord, 4. on suit les frontières */
-const NIV={simple:{k:6,aire:.012,bord:11,max:16,long:.13},moyen:{k:9,aire:.005,bord:9,max:28,long:.085},fin:{k:13,aire:.0018,bord:7,max:44,long:.05}};
-const enTraits=(img,niveau)=>{const o=NIV[niveau],N=200,W=N*N,px=img.data,lab=new Float32Array(W*3);
- const li=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},ff=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
- for(let i=0;i<W;i++){const r=li(px[i*4]),g=li(px[i*4+1]),b=li(px[i*4+2]),x=ff((.4124*r+.3576*g+.1805*b)/.9505),y=ff(.2126*r+.7152*g+.0722*b),z=ff((.0193*r+.1192*g+.9505*b)/1.089);lab[i*3]=116*y-16;lab[i*3+1]=500*(x-y);lab[i*3+2]=200*(y-z)}
- // lissage qui respecte les bords
- let A=lab;for(let pass=0;pass<3;pass++){const B=new Float32Array(W*3);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*3;let s=0,a=0,b=0,c=0;for(let v=-3;v<=3;v++){const q=y+v;if(q<0||q>=N)continue;for(let u=-3;u<=3;u++){const p=x+u;if(p<0||p>=N)continue;const j=(q*N+p)*3,d=(A[j]-A[i])**2+(A[j+1]-A[i+1])**2+(A[j+2]-A[i+2])**2,w=Math.exp(-d/220-(u*u+v*v)/12);s+=w;a+=w*A[j];b+=w*A[j+1];c+=w*A[j+2]}}B[i]=a/s;B[i+1]=b/s;B[i+2]=c/s}A=B}
- const D=(i,c)=>(.8*(A[i]-c[0]))**2+(1.3*(A[i+1]-c[1]))**2+(1.3*(A[i+2]-c[2]))**2;
- // couleurs principales : départ sur les teintes les plus éloignées, puis k-moyennes
- const S=[];for(let i=0;i<W;i+=7)S.push(i*3);const C=[[0,1,2].map(k=>S.reduce((t,i)=>t+A[i+k],0)/S.length)],best=S.map(()=>1e9);
- while(C.length<o.k){let m=0,mi=0;S.forEach((i,n)=>{best[n]=Math.min(best[n],D(i,C[C.length-1]));if(best[n]>m){m=best[n];mi=i}});if(m<40)break;C.push([A[mi],A[mi+1],A[mi+2]])}
- const near=i=>{let b=0,m=1e9;for(let c=0;c<C.length;c++){const d=D(i,C[c]);if(d<m){m=d;b=c}}return b};
- for(let t=0;t<9;t++){const q=C.map(()=>[0,0,0,0]);for(const i of S){const c=q[near(i)];c[0]+=A[i];c[1]+=A[i+1];c[2]+=A[i+2];c[3]++}q.forEach((c,n)=>{if(c[3])C[n]=[c[0]/c[3],c[1]/c[3],c[2]/c[3]]})}
- let L=new Int32Array(W);for(let i=0;i<W;i++)L[i]=near(i*3);
- for(let pass=0;pass<2;pass++){const M=new Int32Array(W),h=new Int32Array(C.length);for(let y=0;y<N;y++)for(let x=0;x<N;x++){h.fill(0);let b=L[y*N+x],m=0;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const p=x+u,q=y+v;if(p<0||q<0||p>=N||q>=N)continue;const l=L[q*N+p];if(++h[l]>m){m=h[l];b=l}}M[y*N+x]=b}L=M}
- // zones d'un seul tenant
- const R=new Int32Array(W).fill(-1),Z=[],pile=[];for(let s=0;s<W;s++){if(R[s]>=0)continue;const id=Z.length,z={n:0,c:[0,0,0]};pile.push(s);R[s]=id;while(pile.length){const i=pile.pop(),x=i%N;z.n++;for(let k=0;k<3;k++)z.c[k]+=A[i*3+k];for(const j of[x?i-1:-1,x<N-1?i+1:-1,i-N,i+N])if(j>=0&&j<W&&R[j]<0&&L[j]===L[s]){R[j]=id;pile.push(j)}}Z.push(z)}
- const V=Z.map(()=>new Map);const bord=(a,b,i,j)=>{const x=i%N,y=(i-x)/N,h=j===i+1,g=(u,v)=>(Math.min(N-1,Math.max(0,v))*N+Math.min(N-1,Math.max(0,u)))*3,p=h?g(x-2,y):g(x,y-2),q=h?g(x+3,y):g(x,y+3),e=Math.hypot(A[p]-A[q],A[p+1]-A[q+1],A[p+2]-A[q+2]);for(const[m,n]of[[a,b],[b,a]]){const t=V[m].get(n)||[0,0];t[0]++;t[1]+=e;V[m].set(n,t)}};
- for(let i=0;i<W;i++){if(i%N<N-1&&R[i]!==R[i+1])bord(R[i],R[i+1],i,i+1);if(i<W-N&&R[i]!==R[i+N])bord(R[i],R[i+N],i,i+N)}
- const par=Z.map((_,i)=>i),root=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i},join=(a,b)=>{par[a]=b;Z[b].n+=Z[a].n;for(let k=0;k<3;k++)Z[b].c[k]+=Z[a].c[k];for(const[n,t]of V[a]){V[n].delete(a);if(n===b)continue;const u=V[b].get(n)||[0,0],w=[u[0]+t[0],u[1]+t[1]];V[b].set(n,w);V[n].set(b,w)}V[a].clear()};
- const ecart=(a,b)=>Math.hypot(...[0,1,2].map(k=>Z[a].c[k]/Z[a].n-Z[b].c[k]/Z[b].n));
- for(;;){let a=-1,m=o.aire*W;for(let i=0;i<Z.length;i++)if(par[i]===i&&Z[i].n<m&&V[i].size){m=Z[i].n;a=i}if(a<0)break;let b=-1,e=1e9;for(const[n,t]of V[a]){const d=ecart(a,n)/Math.sqrt(t[0]);if(d<e){e=d;b=n}}join(a,b)}
- for(;;){let e=o.bord,p=null;for(let i=0;i<Z.length;i++)if(par[i]===i)for(const[n,t]of V[i])if(n>i){const d=t[1]/t[0];if(d<e){e=d;p=[i,n]}}if(!p)break;join(...(Z[p[0]].n<Z[p[1]].n?p:p.reverse()))}
- for(let i=0;i<W;i++)R[i]=root(R[i]);
- // frontières, sur les coins des pixels
- const P=N+1,adj=new Map,lien=(a,b)=>{for(const[m,n]of[[a,b],[b,a]]){if(!adj.has(m))adj.set(m,[]);adj.get(m).push(n)}};
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(x<N-1&&R[i]!==R[i+1])lien(y*P+x+1,(y+1)*P+x+1);if(y<N-1&&R[i]!==R[i+N])lien((y+1)*P+x,(y+1)*P+x+1)}
- const vu=new Set,cle=(a,b)=>a<b?a*1e6+b:b*1e6+a,ch=[],suivre=(a,b)=>{const c=[a,b];vu.add(cle(a,b));let p=a,q=b;while(q!==c[0]&&adj.get(q).length===2){const n=adj.get(q).find(k=>k!==p)??p;if(vu.has(cle(q,n)))break;vu.add(cle(q,n));p=q;q=n;c.push(q)}return c};
+/* ---------- photo → dessin : tout se calcule sur l'appareil (ia/photo-worker.js), la photo n'est envoyée nulle part ---------- */
+const NIV={simple:{S:384,long:.1,max:16,ecart:30},moyen:{S:384,long:.05,max:30,ecart:21},fin:{S:512,long:.03,max:55,ecart:14}};
+// du graphe de points aux traits lissés, rangés en étapes
+const traits=(adj,P,N,{long,max,garde=()=>true,noeud=n=>n,finir=t=>t})=>{
+ let ch=[];const K=1000/N,vu=new Set,cle=(a,b)=>a<b?a*1e6+b:b*1e6+a,suivre=(a,b)=>{const c=[a,b];vu.add(cle(a,b));let p=a,q=b;while(q!==c[0]&&adj.get(q).length===2){const n=adj.get(q).find(k=>k!==p)??p;if(vu.has(cle(q,n)))break;vu.add(cle(q,n));p=q;q=n;c.push(q)}return c};
  for(const[a,l]of adj)if(l.length!==2)for(const b of l)if(!vu.has(cle(a,b)))ch.push(suivre(a,b));for(const[a,l]of adj)for(const b of l)if(!vu.has(cle(a,b)))ch.push(suivre(a,b));
+ ch=ch.filter(garde);
  // aux croisements, on prolonge le trait dans la direction la plus naturelle
- const bouts=new Map;ch.forEach((c,i)=>{if(c[0]===c[c.length-1])return;for(const e of[0,1]){const n=e?c[c.length-1]:c[0];if(!bouts.has(n))bouts.set(n,[]);bouts.get(n).push([i,e])}});
+ const bouts=new Map;ch.forEach((c,i)=>{if(c[0]===c[c.length-1])return;for(const e of[0,1]){const n=noeud(e?c[c.length-1]:c[0]);if(!bouts.has(n))bouts.set(n,[]);bouts.get(n).push([i,e])}});
  const dir=([i,e])=>{const c=ch[i],k=Math.min(9,c.length-1),a=e?c[c.length-1]:c[0],b=e?c[c.length-1-k]:c[k];return Math.atan2(Math.floor(b/P)-Math.floor(a/P),b%P-a%P)},suite=new Map;
- for(const l of bouts.values()){const t=[];l.forEach((u,i)=>l.forEach((v,j)=>{if(j>i&&u[0]!==v[0])t.push([Math.abs(Math.PI-Math.abs(dir(u)-dir(v))),u,v])}));t.sort((x,y)=>x[0]-y[0]);const pris=new Set;for(const[d,u,v]of t)if(d<.75&&!pris.has(u)&&!pris.has(v)){pris.add(u);pris.add(v);suite.set(u.join(),v);suite.set(v.join(),u)}}
+ for(const l of bouts.values()){const t=[];l.forEach((u,i)=>l.forEach((v,j)=>{if(j>i&&u[0]!==v[0])t.push([Math.abs(Math.PI-Math.abs(dir(u)-dir(v))),u,v])}));t.sort((x,y)=>x[0]-y[0]);const seuil=l.length===2?1.3:.75,pris=new Set;for(const[d,u,v]of t)if(d<seuil&&!pris.has(u)&&!pris.has(v)){pris.add(u);pris.add(v);suite.set(u.join(),v);suite.set(v.join(),u)}}
  const fait=new Set,tr=[];const tire=i=>{let c=ch[i].slice();fait.add(i);for(const s of[1,0]){let u=[i,s];for(;;){const v=suite.get(u.join());if(!v||fait.has(v[0]))break;fait.add(v[0]);const d=v[1]?ch[v[0]].slice().reverse():ch[v[0]].slice();c=s?c.concat(d.slice(1)):d.reverse().concat(c.slice(1));u=[v[0],1-v[1]]}}return c};
  ch.map((c,i)=>i).sort((a,b)=>ch[b].length-ch[a].length).forEach(i=>{if(!fait.has(i))tr.push(tire(i))});
- const K=1000/N,out=[];
- for(const c of tr){if(c.length<o.long*N)continue;const boucle=c[0]===c[c.length-1];let p=c.map(v=>[v%P,Math.floor(v/P)]);if(boucle)p.pop();
-  for(let t=0;t<5;t++){const n=p.length;p=p.map((q,i)=>{if(!boucle&&(i===0||i===n-1))return q;const g=r=>p[boucle?(r+n)%n:Math.max(0,Math.min(n-1,r))],w=[1,2,3,2,1];let x=0,y=0;w.forEach((z,j)=>{const e=g(i+j-2);x+=z*e[0];y+=z*e[1]});return[x/9,y/9]})}
+ const out=[];
+ for(const c of finir(tr)){const boucle=c[0]===c[c.length-1];if(c.length<long*N&&!(boucle&&c.length>.025*N))continue;let p=c.map(v=>[v%P,Math.floor(v/P)]);if(boucle)p.pop();
+  for(let t=0;t<N/50;t++){const n=p.length;p=p.map((q,i)=>{if(!boucle&&(i===0||i===n-1))return q;const g=r=>p[boucle?(r+n)%n:Math.max(0,Math.min(n-1,r))],w=[1,2,3,2,1];let x=0,y=0;w.forEach((z,j)=>{const e=g(i+j-2);x+=z*e[0];y+=z*e[1]});return[x/9,y/9]})}
   if(boucle)p.push(p[0]);const lg=p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0)*K;
   const parts=Math.max(1,Math.round(lg/1100)),pas=Math.floor((p.length-1)/parts);
   for(let h=0;h<parts;h++){const seg=p.slice(h*pas,h===parts-1?p.length:(h+1)*pas+1),n=Math.max(3,Math.round(seg.length/6)),q=[];for(let i=0;i<=n;i++)q.push(seg[Math.round(i*(seg.length-1)/n)].map(v=>v*K));
    const cl=boucle&&parts===1;let d=`M${q[0].map(Math.round).join(' ')}`;for(let i=0;i<n;i++){const a=q[i-1]||(cl?q[n-1]:q[0]),b=q[i],e=q[i+1],f=q[i+2]||(cl?q[1]:e);d+=` C${[b[0]+(e[0]-a[0])/6,b[1]+(e[1]-a[1])/6,e[0]-(f[0]-b[0])/6,e[1]-(f[1]-b[1])/6,e[0],e[1]].map(Math.round).join(' ')}`}
-   out.push({d,len:lg/parts,c:[seg.reduce((s,v)=>s+v[0],0)/seg.length*K,seg.reduce((s,v)=>s+v[1],0)/seg.length*K]})}}
- out.sort((a,b)=>b.len-a.len);out.length=Math.min(out.length,o.max);
+   out.push({d,poids:boucle&&lg<400?lg*5:lg/parts,len:lg/parts,c:[seg.reduce((s,v)=>s+v[0],0)/seg.length*K,seg.reduce((s,v)=>s+v[1],0)/seg.length*K]})}}
+ // les petites boucles (yeux, boutons) passent avant les longs traits secondaires
+ out.sort((a,b)=>b.poids-a.poids);out.length=Math.min(out.length,max);out.sort((a,b)=>b.len-a.len);
  // étapes de 1 à 4 traits, du plus grand au plus petit, en restant autour du même endroit
  const st=[];while(out.length){const g=[out.shift()],m=Math.min(4,1+st.length);while(g.length<m&&out.length){let b=0,e=1e9;out.slice(0,8).forEach((x,i)=>{const v=Math.hypot(x.c[0]-g[0].c[0],x.c[1]-g[0].c[1])+i*40;if(v<e){e=v;b=i}});g.push(out.splice(b,1)[0])}st.push(g)}
  const ou=c=>{const v=c[1]<330?'en haut':c[1]>640?'en bas':'',h=c[0]<370?'à gauche':c[0]>630?'à droite':'';return v||h?`, ${[v,h].filter(Boolean).join(' ')}`:', au milieu'};
  const s=st.map((g,i)=>[i===0?'Commence par le plus grand contour.':i===st.length-1?'Termine par les derniers petits contours.':g.length===1?`Ajoute ce contour${ou(g[0].c)}.`:`Continue avec ces ${g.length} contours${ou(g[0].c)}.`,g.map(x=>x.d)]);
- // aplats de couleur du modèle : moyenne de la photo dans chaque zone
- const m=new Map,fond=new ImageData(N,N);for(let i=0;i<W;i++){let c=m.get(R[i]);if(!c)m.set(R[i],c=[0,0,0,0]);for(let k=0;k<3;k++)c[k]+=px[i*4+k];c[3]++}
- for(let i=0;i<W;i++){const c=m.get(R[i]);for(let k=0;k<3;k++)fond.data[i*4+k]=c[k]/c[3];fond.data[i*4+3]=255}
- return{s,fond,n:st.reduce((t,g)=>t+g.length,0)}};
+ return{s,n:st.reduce((t,g)=>t+g.length,0)}};
+const SB=.88; // seuil du second modèle, qui complète les lignes douces (bouche, paupières)
+// l'encre du modèle est amincie jusqu'à un pixel, puis suivie comme un chemin
+const encreEnTraits=(encre,bords,masque,niveau,fond)=>{const o=NIV[niveau],S=o.S,W=S*S,I=new Uint8Array(W);
+ let sujet=0;for(const v of masque)if(v>.5)sujet++;const coupe=!fond&&sujet>320*320*.04;
+ // zone du sujet élargie, pour garder son contour
+ let zone=null;if(coupe){const R=11;let a=new Uint8Array(102400);for(let i=0;i<102400;i++)a[i]=masque[i]>.2?1:0;for(const p of[1,320]){const b=new Uint8Array(102400);for(let i=0;i<102400;i++){for(let k=-R;k<=R;k++){const j=i+k*p;if(j>=0&&j<102400&&(p>1||Math.floor(j/320)===Math.floor(i/320))&&a[j]){b[i]=1;break}}}a=b}zone=a}
+ const m=Math.round(S*.012);for(let y=m;y<S-m;y++)for(let x=m;x<S-m;x++)if(encre[y*S+x]<.5||bords[y*S+x]>SB)I[y*S+x]=1;
+ const v8=[-S,-S+1,1,S+1,S,S-1,-1,-S-1];for(let ch=true;ch;){ch=false;for(const t of[0,1]){const q=[];for(let i=S;i<W-S;i++){if(!I[i])continue;const p=v8.map(d=>I[i+d]),n=p[0]+p[1]+p[2]+p[3]+p[4]+p[5]+p[6]+p[7];if(n<2||n>6)continue;let c=0;for(let k=0;k<8;k++)if(!p[k]&&p[(k+1)%8])c++;if(c!==1)continue;if(t?p[0]*p[2]*p[6]||p[0]*p[4]*p[6]:p[0]*p[2]*p[4]||p[2]*p[4]*p[6])continue;q.push(i)}for(const i of q)I[i]=0;if(q.length)ch=true}}
+ const adj=new Map;for(let i=S;i<W-S;i++)if(I[i]){const l=[];v8.forEach((d,k)=>{if(I[i+d]&&!(k%2&&(I[i+v8[k-1]]||I[i+v8[(k+1)%8]])))l.push(i+d)});if(l.length)adj.set(i,l)}
+ // les croisements voisins comptent pour un seul
+ const rep=new Map;for(const[a,l]of adj)if(l.length>2&&!rep.has(a)){const f=[a];rep.set(a,a);while(f.length)for(const b of adj.get(f.pop()))if(adj.get(b).length>2&&!rep.has(b)){rep.set(b,a);f.push(b)}}
+ const noeud=n=>rep.get(n)??n,barbe=S*.022,garde=c=>{const a=c[0],b=c[c.length-1];if(a===b)return c.length>8;if(noeud(a)===noeud(b)&&c.length<6)return false;return c.length>barbe||(adj.get(a).length>2&&adj.get(b).length>2)||(adj.get(a).length<2&&adj.get(b).length<2&&c.length>4)};
+ const xy=v=>[v%S,Math.floor(v/S)];
+ const finir=tr=>{let t=tr.filter(c=>c.length>S*.012);
+  // un trait compte s'il touche assez le sujet : on garde ainsi ce qui en dépasse
+  if(zone)t=t.filter(c=>{let n=0;for(const v of c){const[x,y]=xy(v);n+=zone[Math.min(319,Math.floor(y/S*320))*320+Math.min(319,Math.floor(x/S*320))]}return n>c.length*.4});
+  // on rapproche les bouts presque alignés, comme on le ferait à la main
+  const bout=(c,e)=>{const k=Math.min(10,c.length-1),a=xy(e?c[c.length-1]:c[0]),b=xy(e?c[c.length-1-k]:c[k]);return[a[0],a[1],Math.atan2(a[1]-b[1],a[0]-b[0])]},ec=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+  for(let g=0;g<400;g++){let best=null,m=1;const B=t.map(c=>c[0]===c[c.length-1]?null:[bout(c,0),bout(c,1)]);for(let i=0;i<t.length;i++)if(B[i])for(let j=i+1;j<t.length;j++)if(B[j])for(const e of[0,1])for(const f of[0,1]){const p=B[i][e],q=B[j][f],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>S*.045)continue;const an=Math.atan2(q[1]-p[1],q[0]-p[0]),tour=ec(p[2],q[2]+Math.PI),biais=d>4?Math.max(ec(an,p[2]),ec(an+Math.PI,q[2])):0;if(tour>.8||biais>.9)continue;const v=d/(S*.045)*.6+tour*.4;if(v<m){m=v;best=[i,e,j,f]}}
+   if(!best)break;const[i,e,j,f]=best,a=e?t[i]:t[i].slice().reverse(),b=f?t[j].slice().reverse():t[j],p=xy(a[a.length-1]),q=xy(b[0]),n=Math.round(Math.hypot(p[0]-q[0],p[1]-q[1])),lien=[];for(let k=1;k<n;k++)lien.push(Math.round(p[1]+(q[1]-p[1])*k/n)*S+Math.round(p[0]+(q[0]-p[0])*k/n));t[i]=a.concat(lien,b);t.splice(j,1)}
+  t=t.map(c=>{const a=xy(c[0]),b=xy(c[c.length-1]),d=Math.hypot(a[0]-b[0],a[1]-b[1]);return d&&(d<S*.03&&c.length>S*.09||d<S*.035&&d<c.length*.38&&c.length>S*.035)?[...c,c[0]]:c});
+  // pas deux traits l'un contre l'autre : le plus long gagne, ce qui vide les poils et les hachures
+  const G=o.ecart/1000*S,pris=new Map,cl=(x,y)=>Math.floor(x/G)*4096+Math.floor(y/G),r=[];
+  for(const c of t.sort((a,b)=>b.length-a.length)){let n=0;for(let i=0;i<c.length;i+=3){const[x,y]=xy(c[i]);let hit=false;for(let u=-1;u<2&&!hit;u++)for(let v=-1;v<2&&!hit;v++)for(const[a,b]of pris.get(cl(x+u*G,y+v*G))||[])if((a-x)**2+(b-y)**2<G*G){hit=true;break}n+=hit}
+   if(n/Math.ceil(c.length/3)>.5)continue;r.push(c);for(let i=0;i<c.length;i+=3){const[x,y]=xy(c[i]),k=cl(x,y);if(!pris.has(k))pris.set(k,[]);pris.get(k).push([x,y])}}
+  return r};
+ return{...traits(adj,S,S,{long:o.long,max:o.max,garde,noeud,finir}),coupe:sujet>320*320*.04}};
 const photos=()=>L.filter(l=>l.ph&&l.w===who).sort((a,b)=>b.id<a.id?-1:1);
 const mesPhotos=()=>{const a=photos();$('mine').hidden=!a.length;$('mineG').innerHTML=a.map(l=>`<div><button data-l="${l.id}">${pic(l)}${l.n}</button><button class="link" data-x="${l.id}">Retirer</button></div>`).join('')};
 $('mineG').onclick=e=>{const x=e.target.closest('[data-x]'),b=e.target.closest('[data-l]');if(b)return go(b.dataset.l);if(!x)return;const l=les0(x.dataset.x);ask('Retirer cette photo ?',"Les dessins déjà terminés restent dans l'album.",l.ph,[['Non, je garde',null,1],['Oui, retirer',()=>{L.splice(L.indexOf(l),1);put('draft','photo:'+l.id,null);put('draft',l.w+':'+l.id,null);home()}]])};
 const cad={img:null,x:0,y:0,z:1,n:'moyen',r:null,t:0},pc=$('pC').getContext('2d');
 const cadre=(c,w)=>{const i=cad.img,k=w/Math.min(i.naturalWidth,i.naturalHeight)*cad.z,iw=i.naturalWidth*k,ih=i.naturalHeight*k,m=v=>Math.max(-v,Math.min(v,0));
  cad.x=Math.max(-(iw/w-1)/2,Math.min((iw/w-1)/2,cad.x));cad.y=Math.max(-(ih/w-1)/2,Math.min((ih/w-1)/2,cad.y));c.imageSmoothingQuality='high';c.fillStyle='#fff';c.fillRect(0,0,w,w);c.drawImage(i,(w-iw)/2+cad.x*w,(w-ih)/2+cad.y*w,iw,ih)};
-const calcul=()=>{const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d',{willReadFrequently:true});cadre(x,200);const q=enTraits(x.getImageData(0,0,200,200),cad.n);x.putImageData(q.fond,0,0);cad.r={...q,fd:c.toDataURL('image/png')};
- $('pS').innerHTML=full({fd:cad.r.fd,f:[],s:q.s});$('pI').textContent=q.n?`${q.n} traits à dessiner, en ${q.s.length+1} étapes.`:'Je ne vois pas de contour net ici. Essaie un autre cadrage, ou dessine par transparence.';for(const b of $('pN').children)b.setAttribute('aria-pressed',b.dataset.n===cad.n)};
-const bouge=()=>{cadre(pc,600);clearTimeout(cad.t);cad.t=setTimeout(calcul,160)};
+let ouvrier=null,occupe=0,suivant=null,vue=0;const memo=new Map;
+const dit=t=>{$('pI').textContent=t};
+const montre=()=>{const m=memo.get(NIV[cad.n].S);for(const b of $('pN').querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',b.dataset.n===cad.n);$('pF').setAttribute('aria-pressed',cad.fond);if(!m)return false;
+ cad.r=encreEnTraits(m.encre,m.bords,m.masque,cad.n,cad.fond);$('pF').hidden=!cad.r.coupe;$('pS').innerHTML=full({f:[],s:cad.r.s});$('pS').style.opacity=1;$('pOk').disabled=false;
+ dit(cad.r.n?`${cad.r.n} traits à dessiner, en ${cad.r.s.length+1} étapes.`:'Je ne vois pas de ligne nette ici. Essaie un autre cadrage, ou dessine par transparence.');return true};
+// si le modèle ne peut pas tourner, il reste le dessin par transparence
+const panne=()=>{cad.r={s:[],n:0};ouvrier?.terminate();ouvrier=null;occupe=0;suivant=null;$('pS').innerHTML='';$('pOk').disabled=false;dit("Le tracé automatique n'est pas disponible. Tu peux quand même dessiner la photo par transparence.")};
+const envoie=d=>{if(occupe){suivant=d;return}occupe=d.id;
+ if(!ouvrier){try{ouvrier=new Worker('ia/photo-worker.js')}catch{return panne()}ouvrier.onerror=panne;ouvrier.onmessage=({data:r})=>{if(!cad.img)return void(occupe=0,suivant=null);
+  if(r.p!==undefined)return dit(`Je prépare le crayon magique : ${Math.round(r.p*100)} %. C'est long seulement la première fois.`);if(r.calcul)return dit('Je cherche les lignes de ta photo…');if(r.err)return panne();
+  occupe=0;if(r.id===vue){memo.set(r.S,r);montre()}if(suivant){const n=suivant;suivant=null;envoie(n)}}}
+ ouvrier.postMessage(d)};
+const calcul=()=>{if(montre())return;$('pOk').disabled=true;$('pS').style.opacity=.3;dit('Je cherche les lignes de ta photo…');const S=NIV[cad.n].S,px=t=>{const c=document.createElement('canvas');c.width=c.height=t;const x=c.getContext('2d',{willReadFrequently:true});cadre(x,t);return x.getImageData(0,0,t,t).data};envoie({id:vue,S,px:px(S),petit:px(320)})};
+const neuf=()=>{vue++;memo.clear();suivant=null};
+const bouge=()=>{cadre(pc,600);neuf();$('pOk').disabled=true;$('pS').style.opacity=.3;clearTimeout(cad.t);cad.t=setTimeout(calcul,450)};
 $('shot').onclick=()=>{$('file').value='';$('file').click()};
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const i=new Image,u=URL.createObjectURL(f);i.src=u;try{await i.decode()}catch{URL.revokeObjectURL(u);return ask('Photo illisible',"Cette image ne s'ouvre pas. Essaie avec une autre photo.",null,[["D'accord",null,1]])}
- Object.assign(cad,{img:i,x:0,y:0,z:1,n:who==='maxi'?'fin':'moyen'});$('pZ').value=1;$('dlgP').showModal();cadre(pc,600);calcul()};
+ Object.assign(cad,{img:i,x:0,y:0,z:1,n:who==='maxi'?'moyen':'simple',fond:false,r:null});$('pZ').value=1;$('pS').innerHTML='';neuf();$('dlgP').showModal();cadre(pc,600);calcul()};
 $('pZ').oninput=()=>{const z=+$('pZ').value,k=z/cad.z;cad.x*=k;cad.y*=k;cad.z=z;bouge()};
 const doigts=new Map,ec=()=>{const[a,b]=[...doigts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
 $('pC').onpointerdown=e=>{e.preventDefault();try{$('pC').setPointerCapture(e.pointerId)}catch{}doigts.set(e.pointerId,[e.clientX,e.clientY])};
 $('pC').onpointermove=e=>{const o=doigts.get(e.pointerId);if(!o)return;const w=$('pC').clientWidth,n=doigts.size,d=n===2?ec():0;doigts.set(e.pointerId,[e.clientX,e.clientY]);cad.x+=(e.clientX-o[0])/w/n;cad.y+=(e.clientY-o[1])/w/n;if(n===2&&d){const z=Math.max(1,Math.min(5,cad.z*ec()/d));cad.x*=z/cad.z;cad.y*=z/cad.z;cad.z=z;$('pZ').value=z}bouge()};
 $('pC').onpointerup=$('pC').onpointercancel=e=>doigts.delete(e.pointerId);
-$('pN').onclick=e=>{const b=e.target.closest('button');if(b){cad.n=b.dataset.n;clearTimeout(cad.t);calcul()}};
+$('pN').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pF')cad.fond=!cad.fond;else cad.n=b.dataset.n;clearTimeout(cad.t);calcul()};
 const ferme=()=>{clearTimeout(cad.t);if(cad.img)URL.revokeObjectURL(cad.img.src);cad.img=null;$('dlgP').close()};
 $('pX').onclick=ferme;$('dlgP').oncancel=()=>{clearTimeout(cad.t);cad.img=null};
-$('pOk').onclick=()=>{clearTimeout(cad.t);calcul();const c=document.createElement('canvas');c.width=c.height=800;cadre(c.getContext('2d'),800);
- const l={id:'p-'+Date.now(),n:'Ma photo',v:0,w:who,f:[],fd:cad.r.fd,ph:c.toDataURL('image/jpeg',.82),s:[...cad.r.s,['Regarde la photo par transparence et ajoute les détails que tu vois : les yeux, la bouche, les motifs…',[]]]};
+$('pOk').onclick=()=>{if(!cad.r)return;const c=document.createElement('canvas');c.width=c.height=800;cadre(c.getContext('2d'),800);
+ const l={id:'p-'+Date.now(),n:'Ma photo',v:0,w:who,f:[],ph:c.toDataURL('image/jpeg',.82),s:[...cad.r.s,['Regarde la photo par transparence et ajoute les détails que tu vois : les yeux, la bouche, les motifs…',[]]]};
  L.push(l);put('draft','photo:'+l.id,l);ferme();go(l.id)};
 /* ---------- grande bibliothèque (modeles.json : id, n nom, c rayon, k difficulté, t mots-clés, s étapes, f couleurs) ---------- */
 const CAT=['Animaux','Nature et météo','Gourmandises','Véhicules','Voyages et maisons','Personnages','Visages rigolos','Sport, jeux et musique','Fêtes et vêtements','Objets'];
