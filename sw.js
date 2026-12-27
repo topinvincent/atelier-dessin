@@ -1,5 +1,5 @@
 // réseau d'abord, copie locale si l'iPad est hors connexion
-const C='atelier-2';
+const C='atelier-3';
 addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','modeles.json','icone.png'])))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('atelier-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
