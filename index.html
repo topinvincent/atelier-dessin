@@ -35,7 +35,7 @@ svg{display:block}
 .grid svg{padding:7%}
 .star{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0!important;background:none!important;margin:0!important}
 .none{background:var(--soft);border-radius:18px;padding:24px}
-#who{margin-bottom:26px}.link{background:none;text-decoration:underline;padding:8px;font-size:15px}.names{display:grid;gap:12px;margin-bottom:16px;text-align:left}.names input{display:block;width:100%;font:inherit;min-height:48px;padding:8px 18px;margin-top:4px;border:0;border-radius:20px;background:var(--card);color:inherit}#who button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#who{margin-bottom:26px}.mute{padding:0;width:48px;flex:none;display:grid;place-items:center}.mute svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#count{margin-left:auto}.link{background:none;text-decoration:underline;padding:8px;font-size:15px}.names{display:grid;gap:12px;margin-bottom:16px;text-align:left}.names input,.names select{display:block;width:100%;font:inherit;min-height:48px;padding:8px 18px;margin-top:4px;border:0;border-radius:20px;background:var(--card);color:inherit}#who button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .small svg,.pair svg{width:22px;height:22px;display:inline-block;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #libUI{margin-top:14px}.find{margin-bottom:14px}#q{flex:1 1 240px;font:inherit;min-height:48px;padding:8px 18px;border:0;border-radius:16px;background:var(--card);color:inherit}#q::placeholder{color:inherit;opacity:.65}
 .cats{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 14px}.cats button{flex:none;display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px}.cats svg{width:40px;height:40px;background:#fff;border-radius:11px;padding:3px}.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -92,7 +92,7 @@ dialog .row{justify-content:center}dialog p{margin-bottom:14px}
 @media(prefers-reduced-motion:reduce){.draw,#next.ok{animation:none}#tip{display:none}}
 </style></head><body>
 <main id="home">
- <section class="hero"><div><div class="row" id="who" role="group" aria-label="Qui dessine ?"><button data-w="mini"></button><button data-w="maxi"></button><button id="names" class="link">Changer les prénoms</button></div><h1 id="title">Atelier de dessin</h1><p id="intro"></p>
+ <section class="hero"><div><div class="row" id="who" role="group" aria-label="Qui dessine ?"><button data-w="mini"></button><button data-w="maxi"></button><button id="names" class="link">Prénoms et voix</button><button id="mute2" class="mute"></button></div><h1 id="title">Atelier de dessin</h1><p id="intro"></p>
  <div class="row"><button class="go" id="start">Dessiner le poisson</button><button id="free">Feuille libre</button></div></div>
  <div class="paper" id="heroArt"></div></section>
  <div id="levels"></div>
@@ -104,7 +104,7 @@ dialog .row{justify-content:center}dialog p{margin-bottom:14px}
 </main>
 <main id="work" hidden>
  <section id="side">
-  <div class="top"><button id="quit">Accueil</button><span id="count"></span></div>
+  <div class="top"><button id="quit">Accueil</button><button id="mute" class="mute"></button><span id="count"></span></div>
   <div id="dots"></div>
   <svg id="model" class="art" viewBox="0 0 1000 1000" role="img" aria-label="Modèle"></svg>
   <p id="say" aria-live="polite"></p><p id="hint" hidden></p>
@@ -118,7 +118,7 @@ dialog .row{justify-content:center}dialog p{margin-bottom:14px}
  </section>
 </main>
 <img id="pr" alt="" hidden>
-<dialog id="dlgN"><h2>Qui dessine ici ?</h2><div class="names"><label>Pour la plus jeune (guidage trait par trait)<input id="n0" maxlength="24" autocomplete="off"></label><label>Pour la plus grande (quadrillage et esquisse)<input id="n1" maxlength="24" autocomplete="off"></label></div><p>Les prénoms restent sur cet appareil.</p><div class="row"><button id="nNo">Annuler</button><button class="go" id="nOk">Enregistrer</button></div></dialog>
+<dialog id="dlgN"><h2>Qui dessine ici ?</h2><div class="names"><label>Pour la plus jeune (guidage trait par trait)<input id="n0" maxlength="24" autocomplete="off"></label><label>Pour la plus grande (quadrillage et esquisse)<input id="n1" maxlength="24" autocomplete="off"></label><label id="vL">Voix qui lit les consignes<select id="vS"></select></label></div><p>Ces réglages restent sur cet appareil.</p><div class="row"><button id="vT">Écouter la voix</button><button id="nNo">Annuler</button><button class="go" id="nOk">Enregistrer</button></div></dialog>
 <dialog id="dlg"><h2 id="dT"></h2><p id="dP"></p><img id="dI" alt="Ton dessin"><div class="row" id="dB"></div></dialog>
 <script>{
 const $=i=>document.getElementById(i);
@@ -218,8 +218,8 @@ const home=()=>{
  const a=mine.sort((x,y)=>y[0]-x[0]);$('empty').hidden=a.length>0;$('album').replaceChildren(...a.map(([k,d])=>{const b=document.createElement('button'),i=new Image;i.src=d.img;i.alt='';b.append(i,d.n);b.onclick=()=>show(k,d);return b}));shelf()};
 $('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go(b.dataset.l)};
 $('who').onclick=e=>{const b=e.target.closest('[data-w]');if(b){who=b.dataset.w;try{localStorage.setItem('atelier-qui',who)}catch{}home()}};
-$('names').onclick=()=>{noms.forEach((n,i)=>$('n'+i).value=n);$('dlgN').showModal()};$('nNo').onclick=()=>$('dlgN').close();
-$('nOk').onclick=()=>{noms=NOMS.map((d,i)=>$('n'+i).value.trim()||d);try{localStorage.setItem('atelier-noms',JSON.stringify(noms))}catch{}$('dlgN').close();home()};
+$('names').onclick=()=>{noms.forEach((n,i)=>$('n'+i).value=n);listeVoix();$('dlgN').showModal()};$('nNo').onclick=()=>$('dlgN').close();
+$('nOk').onclick=()=>{noms=NOMS.map((d,i)=>$('n'+i).value.trim()||d);try{localStorage.setItem('atelier-noms',JSON.stringify(noms));if($('vS').value&&$('vS').value!==fr()[0]?.voiceURI||voix){voix=$('vS').value;localStorage.setItem('atelier-voix',voix)}}catch{}$('dlgN').close();home()};
 $('free').onclick=()=>go('libre');
 /* ---------- grande bibliothèque (modeles.json : id, n nom, c rayon, k difficulté, t mots-clés, s étapes, f couleurs) ---------- */
 const CAT=['Animaux','Nature et météo','Gourmandises','Véhicules','Voyages et maisons','Personnages','Visages rigolos','Sport, jeux et musique','Fêtes et vêtements','Objets'];
@@ -310,7 +310,19 @@ const sketch=l=>{const box=g=>[Math.min(...g.p.map(q=>q[0])),Math.min(...g.p.map
  if(!keep.length)return l;const f=keep.map(({b,r})=>{const q=b.map(Math.round);return r?`M${q[0]} ${q[1]} L${q[2]} ${q[1]} L${q[2]} ${q[3]} L${q[0]} ${q[3]} Z`:ell((q[0]+q[2])/2,(q[1]+q[3])/2,(q[2]-q[0])/2,(q[3]-q[1])/2)});
  const t=["L'esquisse : place d'abord les formes simples cachées dans le dessin, très légèrement.",f];t.sk=1;return{...l,s:[t,...l.s]}};
 /* ---------- étapes ---------- */
-const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(typeof t==='string'?t:$('say').textContent+' '+($('hint').hidden?'':$('hint').textContent));u.lang='fr-FR';u.rate=.9;speechSynthesis.speak(u)}catch{}};
+let muet=false,voix='';try{muet=localStorage.getItem('atelier-muet')==='1';voix=localStorage.getItem('atelier-voix')||''}catch{}
+const VOIX='speechSynthesis'in window;
+// voix françaises féminines d'Apple, Google et Microsoft, de la plus douce à la moins naturelle ; les masculines passent en dernier
+const DOUCES=['audrey','aurelie','amelie','marie','virginie','denise','vivienne','eloise','brigitte','sylvie','hortense','julie','google français','chantal','shelley','sandy','flo'],HOMMES=/thomas|nicolas|daniel|jacques|henri|remy|paul|claude|antoine|jean|eddy|reed|rocko|grandpa|grandma/;
+const rang=v=>{const n=v.name.toLowerCase(),a=n.normalize('NFD').replace(/[\u0300-\u036f]/g,''),i=DOUCES.findIndex(d=>a.includes(d.normalize('NFD').replace(/[\u0300-\u036f]/g,'')));return(i<0?HOMMES.test(a)?200:100:i*2)+(/fr[-_]fr/i.test(v.lang)?0:3)-(/premium|enhanced|premi|amelior|natural/.test(a)?30:0)};
+const fr=()=>speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((x,y)=>rang(x)-rang(y));
+const dire=(t,uri=voix)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),l=fr(),v=l.find(x=>x.voiceURI===uri)||l[0];u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=.88;u.pitch=v&&rang(v)<100?1.08:1.35;speechSynthesis.speak(u)}catch{}};
+const speak=t=>{if(!muet)dire(typeof t==='string'?t:$('say').textContent+' '+($('hint').hidden?'':$('hint').textContent))};
+const son=()=>{for(const b of document.querySelectorAll('.mute')){b.hidden=!VOIX;b.setAttribute('aria-pressed',muet);b.setAttribute('aria-label',muet?'Remettre le son':'Couper le son');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z'+(muet?'M17 10l4 4M21 10l-4 4':'M17 9a4 4 0 0 1 0 6M19.500 6a8 8 0 0 1 0 12')+'"/></svg>'}$('talk').hidden=!VOIX||muet};
+for(const b of document.querySelectorAll('.mute'))b.onclick=()=>{muet=!muet;try{localStorage.setItem('atelier-muet',muet?'1':'0')}catch{}if(muet)try{speechSynthesis.cancel()}catch{}son()};
+const listeVoix=()=>{const l=VOIX?fr():[];$('vL').hidden=$('vT').hidden=!l.length;$('vS').replaceChildren(...l.map(v=>new Option(v.name+(/ca$/i.test(v.lang)?' (Québec)':''),v.voiceURI)));if(l.some(v=>v.voiceURI===voix))$('vS').value=voix};
+if(VOIX)try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{if($('dlgN').open&&!$('vS').options.length)listeVoix()})}catch{}
+$('vT').onclick=()=>dire('Bonjour ! On dessine ensemble ?',$('vS').value);
 // Safari n'autorise la voix qu'après un premier appui : on l'ouvre avec une phrase muette
 addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}},{once:true,capture:true});
 const auto=()=>{if(who==='mini')speak()};
@@ -325,7 +337,7 @@ const view=()=>{$('work').classList.toggle('free',!les);const c=colouring(),n=le
 const move=n=>{const was=colouring();step=n;const now=colouring();if(was!==now){kind=now?'feutre':'crayon';if(now&&col===C[0])col=C[2];if(!now)col=C[0]}try{speechSynthesis.cancel()}catch{}undone=[];keep();redraw();view();auto()};
 $('next').onclick=()=>colouring()?finish():move(step+1);
 $('back').onclick=()=>move(step-1);
-$('replay').onclick=()=>{model();coach()};$('talk').onclick=speak;$('talk').hidden=!('speechSynthesis'in window);
+$('replay').onclick=()=>{model();coach()};$('talk').onclick=speak;son();
 $('guide').onclick=()=>{guide={trait:'grille',grille:'rien',rien:'trait'}[guide];view()};
 $('quit').onclick=()=>go('');
 const finish=async()=>{if(busy)return;if(!strokes.length)return ask('La feuille est vide','Dessine d\'abord quelque chose, puis reviens ici.',null,[["D'accord"]]);
