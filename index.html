@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Atelier de dessin</title>
-<meta name="claude:search" content="Atelier de dessin pour enfant, en français. On choisit un modèle parmi des centaines (animaux, gourmandises, véhicules, licorne, château…), par thème ou par recherche, on le trace trait par trait, avec un départ numéroté, une flèche et un crayon qui montre le geste, ou avec un quadrillage et une esquisse, puis on le colorie. Deux espaces séparés, un pour les petits avec les consignes lues à voix haute, un pour les plus grands avec des modèles difficiles. Feuille libre, crayon, feutre, aquarelle, gomme et album des dessins terminés. Style kawaii rose pastel et papier blanc, pour le doigt ou le stylet sur tablette. Autres noms : leçons de dessin, apprendre à dessiner, drawing app.">
+<meta name="claude:search" content="Atelier de dessin pour enfant, en français. On choisit un modèle parmi des centaines ou on part de sa propre photo, transformée en contours (animaux, gourmandises, véhicules, licorne, château…), par thème ou par recherche, on le trace trait par trait, avec un départ numéroté, une flèche et un crayon qui montre le geste, ou avec un quadrillage et une esquisse, puis on le colorie. Deux espaces séparés, un pour les petits avec les consignes lues à voix haute, un pour les plus grands avec des modèles difficiles. Feuille libre, crayon, feutre, aquarelle, gomme et album des dessins terminés. Style kawaii rose pastel et papier blanc, pour le doigt ou le stylet sur tablette. Autres noms : leçons de dessin, apprendre à dessiner, drawing app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#ffcfe2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atelier"><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
@@ -41,6 +41,8 @@ svg{display:block}
 .cats{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 14px}.cats button{flex:none;display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px}.cats svg{width:40px;height:40px;background:#fff;border-radius:11px;padding:3px}.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .six{grid-template-columns:repeat(6,minmax(0,1fr))}.six button{font-size:15px;line-height:1.2;padding-inline:0}.six button span{display:block;padding:0 8px}
 .mid{justify-content:center;margin-top:18px}.src{font-size:14px;margin-top:36px}.src a{color:inherit}
+.ic{width:24px;height:24px;display:inline-block;vertical-align:-6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#mineG>div{display:grid;gap:6px;align-content:start}#mineG .link{justify-self:center}
+#dlgP{width:min(820px,94vw)}#dlgP h2{margin-bottom:8px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:min(100%,92vh);margin:0 auto 12px}.duo>*{width:100%;aspect-ratio:1;border-radius:20px;background:#fff}#pC{touch-action:none;cursor:grab}.zoom{display:flex;gap:14px;align-items:center;margin-bottom:12px}.zoom input{flex:1;height:44px;accent-color:var(--go)}#pN{margin-bottom:12px}#pN button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tiny{font-size:14px}
 /* atelier */
 #work{height:100%;display:grid;grid-template-columns:minmax(220px,27vw) minmax(0,1fr) 150px;gap:14px;padding:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #side{display:flex;flex-direction:column;gap:12px;overflow:auto}
@@ -93,8 +95,9 @@ dialog .row{justify-content:center}dialog p{margin-bottom:14px}
 </style></head><body>
 <main id="home">
  <section class="hero"><div><div class="row" id="who" role="group" aria-label="Qui dessine ?"><button data-w="mini"></button><button data-w="maxi"></button><button id="names" class="link">Prénoms et voix</button><button id="mute2" class="mute"></button></div><h1 id="title">Atelier de dessin</h1><p id="intro"></p>
- <div class="row"><button class="go" id="start">Dessiner le poisson</button><button id="free">Feuille libre</button></div></div>
+ <div class="row"><button class="go" id="start">Dessiner le poisson</button><button id="free">Feuille libre</button><button id="shot"><svg viewBox="0 0 24 24" class="ic"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg> Dessiner une photo</button><input id="file" type="file" accept="image/*" hidden></div></div>
  <div class="paper" id="heroArt"></div></section>
+ <section id="mine" hidden><h2>Mes photos à dessiner</h2><div id="mineG" class="grid"></div></section>
  <div id="levels"></div>
  <section id="lib"><h2>La grande bibliothèque</h2><p id="libN">Chargement des modèles…</p>
  <div id="libUI" hidden><div class="row find"><input id="q" type="search" placeholder="Chercher : dragon, pizza, fusée…" aria-label="Chercher un modèle" autocomplete="off"><button class="go" id="luck">Surprise !</button></div>
@@ -111,13 +114,18 @@ dialog .row{justify-content:center}dialog p{margin-bottom:14px}
   <div class="small"><button id="replay">Remontre-moi</button><button id="talk"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.500 6a8 8 0 0 1 0 12"/></svg> Écouter</button><button id="guide">Aide</button><button id="sheetA4" hidden>Coloriage à imprimer</button></div>
   <div class="pair"><button id="back">Retour</button><button class="go" id="next">Suivant</button></div>
  </section>
- <section id="stage"><div id="sheet" class="paper"><canvas id="cC" width="1600" height="1600"></canvas><canvas id="cV" width="1600" height="1600"></canvas><canvas id="cL" width="1600" height="1600"></canvas><svg id="trace" viewBox="0 0 1000 1000" aria-hidden="true"></svg></div></section>
+ <section id="stage"><div id="sheet" class="paper"><img id="calque" alt="" hidden><canvas id="cC" width="1600" height="1600"></canvas><canvas id="cV" width="1600" height="1600"></canvas><canvas id="cL" width="1600" height="1600"></canvas><svg id="trace" viewBox="0 0 1000 1000" aria-hidden="true"></svg></div></section>
  <section id="tools" aria-label="Outils">
   <div id="kinds"></div><div id="sizes"></div><div id="cols"></div>
   <div><button id="undo" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" aria-label="Refaire"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg></button><button id="wipe" aria-label="Tout effacer" style="grid-column:1/-1;width:auto;min-width:48px"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>
  </section>
 </main>
 <img id="pr" alt="" hidden>
+<dialog id="dlgP"><h2>Prépare ta photo</h2><p id="pMsg">Glisse la photo et zoome pour que le sujet remplisse le carré.</p>
+<div class="duo"><canvas id="pC" width="600" height="600" aria-label="Cadrage de la photo"></canvas><svg id="pS" class="art" viewBox="0 0 1000 1000" role="img" aria-label="Aperçu du dessin"></svg></div>
+<label class="zoom">Zoom<input id="pZ" type="range" min="1" max="5" step="0.02" value="1"></label>
+<div class="row" id="pN" role="group" aria-label="Niveau de détail"><button data-n="simple">Simple</button><button data-n="moyen">Moyen</button><button data-n="fin">Détaillé</button></div>
+<p id="pI" aria-live="polite"></p><p class="tiny">La photo reste sur cet appareil.</p><div class="row"><button id="pX">Annuler</button><button class="go" id="pOk">C'est parti !</button></div></dialog>
 <dialog id="dlgN"><h2>Qui dessine ici ?</h2><div class="names"><label>Pour la plus jeune (guidage trait par trait)<input id="n0" maxlength="24" autocomplete="off"></label><label>Pour la plus grande (quadrillage et esquisse)<input id="n1" maxlength="24" autocomplete="off"></label><label id="vL">Voix qui lit les consignes<select id="vS"></select></label></div><p>Ces réglages restent sur cet appareil.</p><div class="row"><button id="vT">Écouter la voix</button><button id="nNo">Annuler</button><button class="go" id="nOk">Enregistrer</button></div></dialog>
 <dialog id="dlg"><h2 id="dT"></h2><p id="dP"></p><img id="dI" alt="Ton dessin"><div class="row" id="dB"></div></dialog>
 <script>{
@@ -197,7 +205,7 @@ add('portrait','Portrait manga',4,[["Trace le visage : deux joues rondes qui fin
 const P=(d,c='',st='')=>`<path class="${c}" ${st} d="${d}"/>`;
 // tout passe en pastel, sauf les teintes très sombres qui prennent la couleur du trait
 const pas=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return v[0]+v[1]+v[2]<190?'#4a2545':'#'+v.map(x=>Math.round(x+(255-x)*.3).toString(16).padStart(2,'0')).join('')};
-const full=l=>l.f.map(([h,d,w])=>[h.length===4?h:pas(h),d,w]).map(([c,d,w])=>P(d,'f',w?`style="stroke:${c};stroke-width:${w}"`:`style="fill:${c};stroke:${c}"`)).join('')+l.s.flatMap(s=>s[1]).map(d=>P(d)).join('');
+const full=l=>(l.fd?`<image href="${l.fd}" width="1000" height="1000"/>`:'')+l.f.map(([h,d,w])=>[h.length===4?h:pas(h),d,w]).map(([c,d,w])=>P(d,'f',w?`style="stroke:${c};stroke-width:${w}"`:`style="fill:${c};stroke:${c}"`)).join('')+l.s.flatMap(s=>s[1]).map(d=>P(d)).join('');
 const pic=l=>`<svg class="art" viewBox="0 0 1000 1000" aria-hidden="true">${full(l)}</svg>`;
 /* ---------- mémoire de l'appareil ---------- */
 const mem={draft:new Map,done:new Map};
@@ -213,7 +221,7 @@ const home=()=>{
  const big=who==='maxi',T=['Pour commencer','Un peu plus long','Grands défis',"Défis d'artiste",'Tout kawaii'],O=big?[5,4,3,2,1]:[5,1,2,3,4];
  for(const b of $('who').querySelectorAll('[data-w]')){b.setAttribute('aria-pressed',b.dataset.w===who);b.textContent=noms[b.dataset.w==='maxi'?1:0]}
  $('title').textContent=noms[big?1:0]===NOMS[big?1:0]&&/artiste/.test(NOMS[0])?'Atelier de dessin':'Atelier '+(/^[aeiouyhàâéèêëîïôûœ]/i.test(noms[big?1:0])?"d'":'de ')+noms[big?1:0];$('intro').textContent=big?"Observe le modèle et dessine-le à main levée. Le quadrillage t'aide à placer chaque trait.":'Choisis un modèle, pars du point vert, suis les flèches jusqu\'au point rouge, puis colorie comme tu veux.';
- $('levels').innerHTML=O.map(v=>`<h2>${T[v-1]}</h2><div class="grid">${L.filter(l=>l.v===v).map(l=>`<button data-l="${l.id}">${pic(l)}${ok.has(l.id)?star:''}${l.n}</button>`).join('')}</div>`).join('');
+ mesPhotos();$('levels').innerHTML=O.map(v=>`<h2>${T[v-1]}</h2><div class="grid">${L.filter(l=>l.v===v).map(l=>`<button data-l="${l.id}">${pic(l)}${ok.has(l.id)?star:''}${l.n}</button>`).join('')}</div>`).join('');
  const ord=O.flatMap(v=>L.filter(l=>l.v===v)),nx=ord.find(l=>!ok.has(l.id))||ord[0];$('start').textContent='Dessiner : '+nx.n.toLowerCase();$('start').onclick=()=>go(nx.id);$('heroArt').innerHTML=pic(nx);
  const a=mine.sort((x,y)=>y[0]-x[0]);$('empty').hidden=a.length>0;$('album').replaceChildren(...a.map(([k,d])=>{const b=document.createElement('button'),i=new Image;i.src=d.img;i.alt='';b.append(i,d.n);b.onclick=()=>show(k,d);return b}));shelf()};
 $('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go(b.dataset.l)};
@@ -221,6 +229,82 @@ $('who').onclick=e=>{const b=e.target.closest('[data-w]');if(b){who=b.dataset.w;
 $('names').onclick=()=>{noms.forEach((n,i)=>$('n'+i).value=n);listeVoix();$('dlgN').showModal()};$('nNo').onclick=()=>$('dlgN').close();
 $('nOk').onclick=()=>{noms=NOMS.map((d,i)=>$('n'+i).value.trim()||d);try{localStorage.setItem('atelier-noms',JSON.stringify(noms));if($('vS').value&&$('vS').value!==fr()[0]?.voiceURI||voix){voix=$('vS').value;localStorage.setItem('atelier-voix',voix)}}catch{}$('dlgN').close();home()};
 $('free').onclick=()=>go('libre');
+/* ---------- photo → dessin : tout se calcule sur l'appareil, la photo n'est envoyée nulle part ----------
+   1. on lisse, 2. on regroupe les couleurs, 3. on fusionne les petites zones et celles sans vrai bord, 4. on suit les frontières */
+const NIV={simple:{k:6,aire:.012,bord:11,max:16,long:.13},moyen:{k:9,aire:.005,bord:9,max:28,long:.085},fin:{k:13,aire:.0018,bord:7,max:44,long:.05}};
+const enTraits=(img,niveau)=>{const o=NIV[niveau],N=200,W=N*N,px=img.data,lab=new Float32Array(W*3);
+ const li=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},ff=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+ for(let i=0;i<W;i++){const r=li(px[i*4]),g=li(px[i*4+1]),b=li(px[i*4+2]),x=ff((.4124*r+.3576*g+.1805*b)/.9505),y=ff(.2126*r+.7152*g+.0722*b),z=ff((.0193*r+.1192*g+.9505*b)/1.089);lab[i*3]=116*y-16;lab[i*3+1]=500*(x-y);lab[i*3+2]=200*(y-z)}
+ // lissage qui respecte les bords
+ let A=lab;for(let pass=0;pass<3;pass++){const B=new Float32Array(W*3);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*3;let s=0,a=0,b=0,c=0;for(let v=-3;v<=3;v++){const q=y+v;if(q<0||q>=N)continue;for(let u=-3;u<=3;u++){const p=x+u;if(p<0||p>=N)continue;const j=(q*N+p)*3,d=(A[j]-A[i])**2+(A[j+1]-A[i+1])**2+(A[j+2]-A[i+2])**2,w=Math.exp(-d/220-(u*u+v*v)/12);s+=w;a+=w*A[j];b+=w*A[j+1];c+=w*A[j+2]}}B[i]=a/s;B[i+1]=b/s;B[i+2]=c/s}A=B}
+ const D=(i,c)=>(.8*(A[i]-c[0]))**2+(1.3*(A[i+1]-c[1]))**2+(1.3*(A[i+2]-c[2]))**2;
+ // couleurs principales : départ sur les teintes les plus éloignées, puis k-moyennes
+ const S=[];for(let i=0;i<W;i+=7)S.push(i*3);const C=[[0,1,2].map(k=>S.reduce((t,i)=>t+A[i+k],0)/S.length)],best=S.map(()=>1e9);
+ while(C.length<o.k){let m=0,mi=0;S.forEach((i,n)=>{best[n]=Math.min(best[n],D(i,C[C.length-1]));if(best[n]>m){m=best[n];mi=i}});if(m<40)break;C.push([A[mi],A[mi+1],A[mi+2]])}
+ const near=i=>{let b=0,m=1e9;for(let c=0;c<C.length;c++){const d=D(i,C[c]);if(d<m){m=d;b=c}}return b};
+ for(let t=0;t<9;t++){const q=C.map(()=>[0,0,0,0]);for(const i of S){const c=q[near(i)];c[0]+=A[i];c[1]+=A[i+1];c[2]+=A[i+2];c[3]++}q.forEach((c,n)=>{if(c[3])C[n]=[c[0]/c[3],c[1]/c[3],c[2]/c[3]]})}
+ let L=new Int32Array(W);for(let i=0;i<W;i++)L[i]=near(i*3);
+ for(let pass=0;pass<2;pass++){const M=new Int32Array(W),h=new Int32Array(C.length);for(let y=0;y<N;y++)for(let x=0;x<N;x++){h.fill(0);let b=L[y*N+x],m=0;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const p=x+u,q=y+v;if(p<0||q<0||p>=N||q>=N)continue;const l=L[q*N+p];if(++h[l]>m){m=h[l];b=l}}M[y*N+x]=b}L=M}
+ // zones d'un seul tenant
+ const R=new Int32Array(W).fill(-1),Z=[],pile=[];for(let s=0;s<W;s++){if(R[s]>=0)continue;const id=Z.length,z={n:0,c:[0,0,0]};pile.push(s);R[s]=id;while(pile.length){const i=pile.pop(),x=i%N;z.n++;for(let k=0;k<3;k++)z.c[k]+=A[i*3+k];for(const j of[x?i-1:-1,x<N-1?i+1:-1,i-N,i+N])if(j>=0&&j<W&&R[j]<0&&L[j]===L[s]){R[j]=id;pile.push(j)}}Z.push(z)}
+ const V=Z.map(()=>new Map);const bord=(a,b,i,j)=>{const x=i%N,y=(i-x)/N,h=j===i+1,g=(u,v)=>(Math.min(N-1,Math.max(0,v))*N+Math.min(N-1,Math.max(0,u)))*3,p=h?g(x-2,y):g(x,y-2),q=h?g(x+3,y):g(x,y+3),e=Math.hypot(A[p]-A[q],A[p+1]-A[q+1],A[p+2]-A[q+2]);for(const[m,n]of[[a,b],[b,a]]){const t=V[m].get(n)||[0,0];t[0]++;t[1]+=e;V[m].set(n,t)}};
+ for(let i=0;i<W;i++){if(i%N<N-1&&R[i]!==R[i+1])bord(R[i],R[i+1],i,i+1);if(i<W-N&&R[i]!==R[i+N])bord(R[i],R[i+N],i,i+N)}
+ const par=Z.map((_,i)=>i),root=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i},join=(a,b)=>{par[a]=b;Z[b].n+=Z[a].n;for(let k=0;k<3;k++)Z[b].c[k]+=Z[a].c[k];for(const[n,t]of V[a]){V[n].delete(a);if(n===b)continue;const u=V[b].get(n)||[0,0],w=[u[0]+t[0],u[1]+t[1]];V[b].set(n,w);V[n].set(b,w)}V[a].clear()};
+ const ecart=(a,b)=>Math.hypot(...[0,1,2].map(k=>Z[a].c[k]/Z[a].n-Z[b].c[k]/Z[b].n));
+ for(;;){let a=-1,m=o.aire*W;for(let i=0;i<Z.length;i++)if(par[i]===i&&Z[i].n<m&&V[i].size){m=Z[i].n;a=i}if(a<0)break;let b=-1,e=1e9;for(const[n,t]of V[a]){const d=ecart(a,n)/Math.sqrt(t[0]);if(d<e){e=d;b=n}}join(a,b)}
+ for(;;){let e=o.bord,p=null;for(let i=0;i<Z.length;i++)if(par[i]===i)for(const[n,t]of V[i])if(n>i){const d=t[1]/t[0];if(d<e){e=d;p=[i,n]}}if(!p)break;join(...(Z[p[0]].n<Z[p[1]].n?p:p.reverse()))}
+ for(let i=0;i<W;i++)R[i]=root(R[i]);
+ // frontières, sur les coins des pixels
+ const P=N+1,adj=new Map,lien=(a,b)=>{for(const[m,n]of[[a,b],[b,a]]){if(!adj.has(m))adj.set(m,[]);adj.get(m).push(n)}};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(x<N-1&&R[i]!==R[i+1])lien(y*P+x+1,(y+1)*P+x+1);if(y<N-1&&R[i]!==R[i+N])lien((y+1)*P+x,(y+1)*P+x+1)}
+ const vu=new Set,cle=(a,b)=>a<b?a*1e6+b:b*1e6+a,ch=[],suivre=(a,b)=>{const c=[a,b];vu.add(cle(a,b));let p=a,q=b;while(q!==c[0]&&adj.get(q).length===2){const n=adj.get(q).find(k=>k!==p)??p;if(vu.has(cle(q,n)))break;vu.add(cle(q,n));p=q;q=n;c.push(q)}return c};
+ for(const[a,l]of adj)if(l.length!==2)for(const b of l)if(!vu.has(cle(a,b)))ch.push(suivre(a,b));for(const[a,l]of adj)for(const b of l)if(!vu.has(cle(a,b)))ch.push(suivre(a,b));
+ // aux croisements, on prolonge le trait dans la direction la plus naturelle
+ const bouts=new Map;ch.forEach((c,i)=>{if(c[0]===c[c.length-1])return;for(const e of[0,1]){const n=e?c[c.length-1]:c[0];if(!bouts.has(n))bouts.set(n,[]);bouts.get(n).push([i,e])}});
+ const dir=([i,e])=>{const c=ch[i],k=Math.min(9,c.length-1),a=e?c[c.length-1]:c[0],b=e?c[c.length-1-k]:c[k];return Math.atan2(Math.floor(b/P)-Math.floor(a/P),b%P-a%P)},suite=new Map;
+ for(const l of bouts.values()){const t=[];l.forEach((u,i)=>l.forEach((v,j)=>{if(j>i&&u[0]!==v[0])t.push([Math.abs(Math.PI-Math.abs(dir(u)-dir(v))),u,v])}));t.sort((x,y)=>x[0]-y[0]);const pris=new Set;for(const[d,u,v]of t)if(d<.75&&!pris.has(u)&&!pris.has(v)){pris.add(u);pris.add(v);suite.set(u.join(),v);suite.set(v.join(),u)}}
+ const fait=new Set,tr=[];const tire=i=>{let c=ch[i].slice();fait.add(i);for(const s of[1,0]){let u=[i,s];for(;;){const v=suite.get(u.join());if(!v||fait.has(v[0]))break;fait.add(v[0]);const d=v[1]?ch[v[0]].slice().reverse():ch[v[0]].slice();c=s?c.concat(d.slice(1)):d.reverse().concat(c.slice(1));u=[v[0],1-v[1]]}}return c};
+ ch.map((c,i)=>i).sort((a,b)=>ch[b].length-ch[a].length).forEach(i=>{if(!fait.has(i))tr.push(tire(i))});
+ const K=1000/N,out=[];
+ for(const c of tr){if(c.length<o.long*N)continue;const boucle=c[0]===c[c.length-1];let p=c.map(v=>[v%P,Math.floor(v/P)]);if(boucle)p.pop();
+  for(let t=0;t<5;t++){const n=p.length;p=p.map((q,i)=>{if(!boucle&&(i===0||i===n-1))return q;const g=r=>p[boucle?(r+n)%n:Math.max(0,Math.min(n-1,r))],w=[1,2,3,2,1];let x=0,y=0;w.forEach((z,j)=>{const e=g(i+j-2);x+=z*e[0];y+=z*e[1]});return[x/9,y/9]})}
+  if(boucle)p.push(p[0]);const lg=p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0)*K;
+  const parts=Math.max(1,Math.round(lg/1100)),pas=Math.floor((p.length-1)/parts);
+  for(let h=0;h<parts;h++){const seg=p.slice(h*pas,h===parts-1?p.length:(h+1)*pas+1),n=Math.max(3,Math.round(seg.length/6)),q=[];for(let i=0;i<=n;i++)q.push(seg[Math.round(i*(seg.length-1)/n)].map(v=>v*K));
+   const cl=boucle&&parts===1;let d=`M${q[0].map(Math.round).join(' ')}`;for(let i=0;i<n;i++){const a=q[i-1]||(cl?q[n-1]:q[0]),b=q[i],e=q[i+1],f=q[i+2]||(cl?q[1]:e);d+=` C${[b[0]+(e[0]-a[0])/6,b[1]+(e[1]-a[1])/6,e[0]-(f[0]-b[0])/6,e[1]-(f[1]-b[1])/6,e[0],e[1]].map(Math.round).join(' ')}`}
+   out.push({d,len:lg/parts,c:[seg.reduce((s,v)=>s+v[0],0)/seg.length*K,seg.reduce((s,v)=>s+v[1],0)/seg.length*K]})}}
+ out.sort((a,b)=>b.len-a.len);out.length=Math.min(out.length,o.max);
+ // étapes de 1 à 4 traits, du plus grand au plus petit, en restant autour du même endroit
+ const st=[];while(out.length){const g=[out.shift()],m=Math.min(4,1+st.length);while(g.length<m&&out.length){let b=0,e=1e9;out.slice(0,8).forEach((x,i)=>{const v=Math.hypot(x.c[0]-g[0].c[0],x.c[1]-g[0].c[1])+i*40;if(v<e){e=v;b=i}});g.push(out.splice(b,1)[0])}st.push(g)}
+ const ou=c=>{const v=c[1]<330?'en haut':c[1]>640?'en bas':'',h=c[0]<370?'à gauche':c[0]>630?'à droite':'';return v||h?`, ${[v,h].filter(Boolean).join(' ')}`:', au milieu'};
+ const s=st.map((g,i)=>[i===0?'Commence par le plus grand contour.':i===st.length-1?'Termine par les derniers petits contours.':g.length===1?`Ajoute ce contour${ou(g[0].c)}.`:`Continue avec ces ${g.length} contours${ou(g[0].c)}.`,g.map(x=>x.d)]);
+ // aplats de couleur du modèle : moyenne de la photo dans chaque zone
+ const m=new Map,fond=new ImageData(N,N);for(let i=0;i<W;i++){let c=m.get(R[i]);if(!c)m.set(R[i],c=[0,0,0,0]);for(let k=0;k<3;k++)c[k]+=px[i*4+k];c[3]++}
+ for(let i=0;i<W;i++){const c=m.get(R[i]);for(let k=0;k<3;k++)fond.data[i*4+k]=c[k]/c[3];fond.data[i*4+3]=255}
+ return{s,fond,n:st.reduce((t,g)=>t+g.length,0)}};
+const photos=()=>L.filter(l=>l.ph&&l.w===who).sort((a,b)=>b.id<a.id?-1:1);
+const mesPhotos=()=>{const a=photos();$('mine').hidden=!a.length;$('mineG').innerHTML=a.map(l=>`<div><button data-l="${l.id}">${pic(l)}${l.n}</button><button class="link" data-x="${l.id}">Retirer</button></div>`).join('')};
+$('mineG').onclick=e=>{const x=e.target.closest('[data-x]'),b=e.target.closest('[data-l]');if(b)return go(b.dataset.l);if(!x)return;const l=les0(x.dataset.x);ask('Retirer cette photo ?',"Les dessins déjà terminés restent dans l'album.",l.ph,[['Non, je garde',null,1],['Oui, retirer',()=>{L.splice(L.indexOf(l),1);put('draft','photo:'+l.id,null);put('draft',l.w+':'+l.id,null);home()}]])};
+const cad={img:null,x:0,y:0,z:1,n:'moyen',r:null,t:0},pc=$('pC').getContext('2d');
+const cadre=(c,w)=>{const i=cad.img,k=w/Math.min(i.naturalWidth,i.naturalHeight)*cad.z,iw=i.naturalWidth*k,ih=i.naturalHeight*k,m=v=>Math.max(-v,Math.min(v,0));
+ cad.x=Math.max(-(iw/w-1)/2,Math.min((iw/w-1)/2,cad.x));cad.y=Math.max(-(ih/w-1)/2,Math.min((ih/w-1)/2,cad.y));c.imageSmoothingQuality='high';c.fillStyle='#fff';c.fillRect(0,0,w,w);c.drawImage(i,(w-iw)/2+cad.x*w,(w-ih)/2+cad.y*w,iw,ih)};
+const calcul=()=>{const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d',{willReadFrequently:true});cadre(x,200);const q=enTraits(x.getImageData(0,0,200,200),cad.n);x.putImageData(q.fond,0,0);cad.r={...q,fd:c.toDataURL('image/png')};
+ $('pS').innerHTML=full({fd:cad.r.fd,f:[],s:q.s});$('pI').textContent=q.n?`${q.n} traits à dessiner, en ${q.s.length+1} étapes.`:'Je ne vois pas de contour net ici. Essaie un autre cadrage, ou dessine par transparence.';for(const b of $('pN').children)b.setAttribute('aria-pressed',b.dataset.n===cad.n)};
+const bouge=()=>{cadre(pc,600);clearTimeout(cad.t);cad.t=setTimeout(calcul,160)};
+$('shot').onclick=()=>{$('file').value='';$('file').click()};
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const i=new Image,u=URL.createObjectURL(f);i.src=u;try{await i.decode()}catch{URL.revokeObjectURL(u);return ask('Photo illisible',"Cette image ne s'ouvre pas. Essaie avec une autre photo.",null,[["D'accord",null,1]])}
+ Object.assign(cad,{img:i,x:0,y:0,z:1,n:who==='maxi'?'fin':'moyen'});$('pZ').value=1;$('dlgP').showModal();cadre(pc,600);calcul()};
+$('pZ').oninput=()=>{const z=+$('pZ').value,k=z/cad.z;cad.x*=k;cad.y*=k;cad.z=z;bouge()};
+const doigts=new Map,ec=()=>{const[a,b]=[...doigts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+$('pC').onpointerdown=e=>{e.preventDefault();try{$('pC').setPointerCapture(e.pointerId)}catch{}doigts.set(e.pointerId,[e.clientX,e.clientY])};
+$('pC').onpointermove=e=>{const o=doigts.get(e.pointerId);if(!o)return;const w=$('pC').clientWidth,n=doigts.size,d=n===2?ec():0;doigts.set(e.pointerId,[e.clientX,e.clientY]);cad.x+=(e.clientX-o[0])/w/n;cad.y+=(e.clientY-o[1])/w/n;if(n===2&&d){const z=Math.max(1,Math.min(5,cad.z*ec()/d));cad.x*=z/cad.z;cad.y*=z/cad.z;cad.z=z;$('pZ').value=z}bouge()};
+$('pC').onpointerup=$('pC').onpointercancel=e=>doigts.delete(e.pointerId);
+$('pN').onclick=e=>{const b=e.target.closest('button');if(b){cad.n=b.dataset.n;clearTimeout(cad.t);calcul()}};
+const ferme=()=>{clearTimeout(cad.t);if(cad.img)URL.revokeObjectURL(cad.img.src);cad.img=null;$('dlgP').close()};
+$('pX').onclick=ferme;$('dlgP').oncancel=()=>{clearTimeout(cad.t);cad.img=null};
+$('pOk').onclick=()=>{clearTimeout(cad.t);calcul();const c=document.createElement('canvas');c.width=c.height=800;cadre(c.getContext('2d'),800);
+ const l={id:'p-'+Date.now(),n:'Ma photo',v:0,w:who,f:[],fd:cad.r.fd,ph:c.toDataURL('image/jpeg',.82),s:[...cad.r.s,['Regarde la photo par transparence et ajoute les détails que tu vois : les yeux, la bouche, les motifs…',[]]]};
+ L.push(l);put('draft','photo:'+l.id,l);ferme();go(l.id)};
 /* ---------- grande bibliothèque (modeles.json : id, n nom, c rayon, k difficulté, t mots-clés, s étapes, f couleurs) ---------- */
 const CAT=['Animaux','Nature et météo','Gourmandises','Véhicules','Voyages et maisons','Personnages','Visages rigolos','Sport, jeux et musique','Fêtes et vêtements','Objets'];
 let lib=[],cat=0,shown=24;const plain=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');
@@ -293,9 +377,12 @@ const traced=g=>{const m=strokes.filter(s=>s.n===step&&s.k!=='gomme'),tol=Math.m
 const advice=g=>g.n<90?'Un tout petit trait, léger.':g.closed?'Pars du point vert, suis les flèches et reviens au départ.':g.straight?"Un trait droit, du point vert au point rouge. Regarde l'arrivée, pas ton crayon.":g.n>500?"Du point vert au point rouge, d'un seul grand geste, sans lever la main.":'Pars du point vert, suis les flèches et arrête-toi au point rouge.';
 const grid=()=>[250,500,750].map(v=>`<path class="gr" d="M${v} 0V1000M0 ${v}H1000"/>`).join('');
 let told=false;
-const coach=()=>{const T=$('trace'),H=$('hint');$('next').classList.remove('ok');if(!les||colouring()){T.innerHTML='';H.hidden=true;return}
+const coach=()=>{const T=$('trace'),H=$('hint');$('next').classList.remove('ok');const vide=les&&!colouring()&&!les.s[step][1].length;
+ $('calque').hidden=!les?.ph||colouring()||!(vide||guide==='trait'||guide==='calque');if(les?.ph){if($('calque').src!==les.ph)$('calque').src=les.ph;$('calque').style.opacity=vide||guide==='calque'?.5:.16}
+ if(vide){T.innerHTML='';H.hidden=false;H.textContent="Prends ton temps, chaque détail compte. Quand c'est fini, passe aux couleurs.";return}
+ if(!les||colouring()){T.innerHTML='';H.hidden=true;return}
  const G=les.s[step][1].map(geo);H.hidden=false;
- if(guide!=='trait'){T.innerHTML=guide==='grille'?grid():'';H.textContent=les.s[step].sk?"Appuie à peine : l'esquisse s'effacera toute seule au moment des couleurs.":guide==='grille'?'Compare case par case : où commence le trait, et dans quelle case finit-il ?':'Compare les tailles et les espaces avant de tracer.';return}
+ if(guide!=='trait'){T.innerHTML=guide==='grille'?grid():'';H.textContent=les.s[step].sk?"Appuie à peine : l'esquisse s'effacera toute seule au moment des couleurs.":guide==='calque'?'La photo est sous ta feuille : repasse sur les contours que tu vois.':guide==='grille'?'Compare case par case : où commence le trait, et dans quelle case finit-il ?':'Compare les tailles et les espaces avant de tracer.';return}
  const left=G.filter(g=>!traced(g)),g=left[0];
  if(!g){T.innerHTML='';H.textContent='Super ! Tous les traits de cette étape sont faits.';$('next').classList.add('ok');if(!told&&who==='mini'){told=true;speak('Super ! Appuie sur le bouton rose.')}return}
  const num=G.indexOf(g)+1,p=g.p,R=g.n<140?15:26,arrow=f=>{const k=Math.max(1,Math.round(24*f)),a=p[k-1],b=p[k];return`<path class="arr" transform="translate(${b[0]} ${b[1]}) rotate(${Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI})" d="M-20 -20L4 0L-20 20"/>`},sec=Math.max(1.4,Math.min(4,g.n/260));
@@ -304,7 +391,7 @@ const coach=()=>{const T=$('trace'),H=$('hint');$('next').classList.remove('ok')
  H.textContent=(G.length>1?`Trait ${num} sur ${G.length}. `:'')+advice(g)};
 // la plus grande commence par l'esquisse : les formes simples cachées dans le dessin, comme dans un cours
 const sketch=l=>{const box=g=>[Math.min(...g.p.map(q=>q[0])),Math.min(...g.p.map(q=>q[1])),Math.max(...g.p.map(q=>q[0])),Math.max(...g.p.map(q=>q[1]))],B=[];
- for(const st of l.s.slice(0,5)){const G=st[1].map(geo),used=new Set;G.forEach((g,i)=>{if(used.has(i))return;let b=box(g);const j=G.findIndex((o,m)=>m>i&&!used.has(m)&&Math.abs(o.n-g.n)<4&&(()=>{const c=box(o);return Math.abs(b[0]+c[2]-1000)<6&&Math.abs(b[1]-c[1])<6&&Math.min(Math.abs(c[0]-b[2]),Math.abs(b[0]-c[2]))<40})());
+ for(const st of l.ph?[]:l.s.slice(0,5)){const G=st[1].map(geo),used=new Set;G.forEach((g,i)=>{if(used.has(i))return;let b=box(g);const j=G.findIndex((o,m)=>m>i&&!used.has(m)&&Math.abs(o.n-g.n)<4&&(()=>{const c=box(o);return Math.abs(b[0]+c[2]-1000)<6&&Math.abs(b[1]-c[1])<6&&Math.min(Math.abs(c[0]-b[2]),Math.abs(b[0]-c[2]))<40})());
   if(j>=0){used.add(j);const c=box(G[j]);b=[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[2]),Math.max(b[3],c[3])]}B.push({b,r:!/[cqastz]/i.test(g.d)||!/[cqas]/i.test(g.d)})})}
  const A=o=>(o.b[2]-o.b[0])*(o.b[3]-o.b[1]),keep=[];for(const o of B.filter(o=>Math.min(o.b[2]-o.b[0],o.b[3]-o.b[1])>90).sort((x,y)=>A(y)-A(x))){if(keep.length<4&&!keep.some(k=>o.b.every((v,i)=>Math.abs(v-k.b[i])<70)))keep.push(o)}
  if(!keep.length)return l;const f=keep.map(({b,r})=>{const q=b.map(Math.round);return r?`M${q[0]} ${q[1]} L${q[2]} ${q[1]} L${q[2]} ${q[3]} L${q[0]} ${q[3]} Z`:ell((q[0]+q[2])/2,(q[1]+q[3])/2,(q[2]-q[0])/2,(q[3]-q[1])/2)});
@@ -326,19 +413,19 @@ $('vT').onclick=()=>dire('Bonjour ! On dessine ensemble ?',$('vS').value);
 // Safari n'autorise la voix qu'après un premier appui : on l'ouvre avec une phrase muette
 addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}},{once:true,capture:true});
 const auto=()=>{if(who==='mini')speak()};
-const model=()=>{if(!les)return;$('model').innerHTML=colouring()?full(les):les.s.slice(0,step).filter(x=>!x.sk).flatMap(s=>s[1]).map(d=>P(d,'','style="opacity:.45"')).join('')+les.s[step][1].map((d,i,a)=>P(d,geo(d).rev?'draw rev':'draw',`pathLength="1" style="stroke:var(--blue);stroke-width:17;animation-delay:${i*(a.length>4?.4:.9)}s"`)).join('')+(guide==='grille'?grid():'')};
+const model=()=>{if(!les)return;const ph=les.ph?`<image href="${les.ph}" width="1000" height="1000" opacity="${guide==='trait'&&les.s[step]?.[1].length?.4:1}"/>`:'';$('model').innerHTML=colouring()?ph||full(les):ph+(guide==='trait'||!les.ph?les.s.slice(0,step):[]).filter(x=>!x.sk).flatMap(s=>s[1]).map(d=>P(d,'','style="opacity:.45"')).join('')+les.s[step][1].map((d,i,a)=>P(d,geo(d).rev?'draw rev':'draw',`pathLength="1" style="stroke:var(--blue);stroke-width:17;animation-delay:${i*(a.length>4?.4:.9)}s"`)).join('')+(guide==='grille'?grid():'')};
 const view=()=>{$('work').classList.toggle('free',!les);const c=colouring(),n=les?les.s.length:0;
  $('count').textContent=les?(c?'Couleurs':`Étape ${step+1} sur ${n}`):'Feuille libre';
  $('dots').innerHTML=les?Array.from({length:n+1},(_,i)=>`<i class="${i<=step?'on':''}"></i>`).join(''):'';
  $('say').textContent=!les?'Dessine tout ce que tu veux.':c?'Bravo, le dessin est là ! Maintenant, colorie-le avec les couleurs que tu aimes.':les.s[step][0];
  told=false;coach();
  $('back').disabled=step===0;$('next').innerHTML=!les||c?"J'ai fini !":(step===n-1?'Colorier':'Suivant')+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
- $('replay').hidden=$('guide').hidden=c;$('guide').textContent={trait:'Aide : trait par trait',grille:'Aide : quadrillage',rien:'Sans aide'}[guide];$('sheetA4').hidden=!les||!canOut();$('sheetA4').textContent=c?'Partager mon coloriage':'Coloriage à imprimer';model();press()};
+ $('replay').hidden=$('guide').hidden=c;$('guide').textContent={trait:'Aide : trait par trait',calque:'Aide : calque',grille:'Aide : quadrillage',rien:'Sans aide'}[guide];$('sheetA4').hidden=!les||!canOut();$('sheetA4').textContent=c?'Partager mon coloriage':'Coloriage à imprimer';model();press()};
 const move=n=>{const was=colouring();step=n;const now=colouring();if(was!==now){kind=now?'feutre':'crayon';if(now&&col===C[0])col=C[2];if(!now)col=C[0]}try{speechSynthesis.cancel()}catch{}undone=[];keep();redraw();view();auto()};
 $('next').onclick=()=>colouring()?finish():move(step+1);
 $('back').onclick=()=>move(step-1);
 $('replay').onclick=()=>{model();coach()};$('talk').onclick=speak;son();
-$('guide').onclick=()=>{guide={trait:'grille',grille:'rien',rien:'trait'}[guide];view()};
+$('guide').onclick=()=>{guide={trait:les?.ph?'calque':'grille',calque:'grille',grille:'rien',rien:'trait'}[guide];view()};
 $('quit').onclick=()=>go('');
 const finish=async()=>{if(busy)return;if(!strokes.length)return ask('La feuille est vide','Dessine d\'abord quelque chose, puis reviens ici.',null,[["D'accord"]]);
  busy=true;const o=document.createElement('canvas');o.width=o.height=1200;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);x.drawImage($('cC'),0,0,1200,1200);x.drawImage($('cL'),0,0,1200,1200);
@@ -370,5 +457,5 @@ const route=()=>{const h=location.hash.slice(1),l=les0(h),w=!!l||h==='libre';cur
  $('home').hidden=w;$('work').hidden=!w;if(!w){home();return}
  les=l?who==='maxi'?sketch(l):l:null;const d=mem.draft.get(key());strokes=d?d.strokes.slice():[];step=les?Math.min(d?.step||0,les.s.length):0;undone=[];size=1;guide=who==='mini'?'trait':'grille';kind=les&&colouring()?'feutre':'crayon';col=les&&colouring()?C[2]:C[0];scrollTo(0,0);redraw();view();auto()};
 addEventListener('hashchange',route);
-load().then(async()=>{const m=location.hash.startsWith('#m-');if(!m)route();await getLib();if(m)route()});
+load().then(async()=>{for(const[k,l]of mem.draft)if(k.startsWith('photo:'))L.push(l);const m=location.hash.startsWith('#m-');if(!m)route();await getLib();if(m)route()});
 }</script><script>navigator.serviceWorker?.register('sw.js').catch(()=>{})</script></body></html>
