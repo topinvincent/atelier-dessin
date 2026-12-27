@@ -233,7 +233,7 @@ $('free').onclick=()=>go('libre');
 /* ---------- photo → dessin : tout se calcule sur l'appareil (ia/), la photo n'est envoyée nulle part ---------- */
 const TP=384; // taille d'analyse, la même pour les trois niveaux : on en change sans recalculer
 // long : trait le plus court ; ecart : distance entre deux traits ; bord : jusqu'où l'encre voisine accompagne un trait
-const NIV={simple:{long:.09,max:14,ecart:36,bord:14,ronds:3},moyen:{long:.06,max:26,ecart:25,bord:22,ronds:5},fin:{long:.04,max:44,ecart:17,bord:60,ronds:8}};
+const NIV={simple:{long:.08,max:18,ecart:36,bord:14,ronds:3},moyen:{long:.06,max:26,ecart:25,bord:22,ronds:5},fin:{long:.04,max:44,ecart:17,bord:60,ronds:8}};
 // du graphe de points aux traits lissés, rangés en étapes
 const traits=(adj,P,N,{long,max,garde=()=>true,noeud=n=>n,finir=t=>t,ronds=[]})=>{
  let ch=[];const K=1000/N,vu=new Set,cle=(a,b)=>a<b?a*1e6+b:b*1e6+a,suivre=(a,b)=>{const c=[a,b];vu.add(cle(a,b));let p=a,q=b;while(q!==c[0]&&adj.get(q).length===2){const n=adj.get(q).find(k=>k!==p)??p;if(vu.has(cle(q,n)))break;vu.add(cle(q,n));p=q;q=n;c.push(q)}return c};
@@ -254,6 +254,8 @@ const traits=(adj,P,N,{long,max,garde=()=>true,noeud=n=>n,finir=t=>t,ronds=[]})=
    const cl=boucle&&parts===1;let d=`M${q[0].map(Math.round).join(' ')}`;for(let i=0;i<n;i++){const a=q[i-1]||(cl?q[n-1]:q[0]),b=q[i],e=q[i+1],f=q[i+2]||(cl?q[1]:e);d+=` C${[b[0]+(e[0]-a[0])/6,b[1]+(e[1]-a[1])/6,e[0]-(f[0]-b[0])/6,e[1]-(f[1]-b[1])/6,e[0],e[1]].map(Math.round).join(' ')}`}
    out.push({d,poids:boucle&&lg<400?lg*5:lg/parts,len:lg/parts,c:[seg.reduce((s,v)=>s+v[0],0)/seg.length*K,seg.reduce((s,v)=>s+v[1],0)/seg.length*K],seg})}}
  out.push(...ronds);
+ // le visage est souvent au milieu : la bouche passe avant les bords de la photo
+ for(const x of out)x.poids*=Math.max(.7,1.9-Math.hypot(x.c[0]-500,x.c[1]-450)/330);
  // les petites boucles (yeux, boutons) passent avant les longs traits secondaires
  out.sort((a,b)=>b.poids-a.poids);out.length=Math.min(out.length,max);out.sort((a,b)=>b.len-a.len);
  // étapes de 1 à 4 traits, du plus grand au plus petit, en restant autour du même endroit
