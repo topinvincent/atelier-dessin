@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Atelier de dessin</title>
+<meta name="claude:search" content="Atelier de dessin pour enfant, en français. On choisit un modèle parmi des centaines (animaux, gourmandises, véhicules, licorne, château…), par thème ou par recherche, on le trace trait par trait, avec un départ numéroté, une flèche et un crayon qui montre le geste, ou avec un quadrillage et une esquisse, puis on le colorie. Deux espaces séparés, un pour les petits avec les consignes lues à voix haute, un pour les plus grands avec des modèles difficiles. Feuille libre, crayon, feutre, aquarelle, gomme et album des dessins terminés. Style kawaii rose pastel et papier blanc, pour le doigt ou le stylet sur tablette. Autres noms : leçons de dessin, apprendre à dessiner, drawing app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#ffcfe2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atelier"><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcfe2,#2d1b40);--ink:light-dark(#4a2545,#ffe9f3);--card:light-dark(#fff,#48305f);--soft:light-dark(#ffe6f0,#3a2650);--go:#d93a7c;--blue:#4a6cf0;--paper:#fff;--pen:#4a2545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle,light-dark(#ffffff70,#ffffff0d) 0 7px,transparent 8px) 0 0/56px 56px,radial-gradient(circle,light-dark(#ffffff70,#ffffff0d) 0 7px,transparent 8px) 28px 28px/56px 56px,var(--bg);color:var(--ink);font:500 17px/1.4 Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}h1,h2{font-weight:600;line-height:1.05}
+button{font:inherit;color:inherit;border:0;border-radius:24px;min-height:48px;padding:8px 20px;background:var(--card);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button.go{background:var(--go);color:#fff}
+svg{display:block}
+.art path{fill:none;stroke:var(--pen);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.art path.f{stroke-width:3}
+/* accueil */
+#home{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 56px}
+.hero{display:grid;grid-template-columns:1fr minmax(0,min(46vh,420px));gap:32px;align-items:center;padding-bottom:36px}
+.hero h1{font-size:clamp(38px,6vw,64px)}
+.hero p{font-size:20px;margin:14px 0 24px;max-width:26em}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.paper{background:var(--paper);border-radius:28px;box-shadow:0 10px 0 #0000001f}
+#heroArt{rotate:2.5deg;padding:4%}
+#home h2{font-size:28px;margin:30px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.grid button{padding:0 0 10px;background:var(--card);overflow:hidden;position:relative;border-radius:28px;font-size:19px}
+.grid svg,.grid img{width:100%;aspect-ratio:1;background:#fff;margin-bottom:10px;display:block}
+.grid svg{padding:7%}
+.star{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0!important;background:none!important;margin:0!important}
+.none{background:var(--soft);border-radius:18px;padding:24px}
+#who{margin-bottom:26px}.link{background:none;text-decoration:underline;padding:8px;font-size:15px}.names{display:grid;gap:12px;margin-bottom:16px;text-align:left}.names input{display:block;width:100%;font:inherit;min-height:48px;padding:8px 18px;margin-top:4px;border:0;border-radius:20px;background:var(--card);color:inherit}#who button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.small svg,.pair svg{width:22px;height:22px;display:inline-block;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#libUI{margin-top:14px}.find{margin-bottom:14px}#q{flex:1 1 240px;font:inherit;min-height:48px;padding:8px 18px;border:0;border-radius:16px;background:var(--card);color:inherit}#q::placeholder{color:inherit;opacity:.65}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 14px}.cats button{flex:none;display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px}.cats svg{width:40px;height:40px;background:#fff;border-radius:11px;padding:3px}.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.six{grid-template-columns:repeat(6,minmax(0,1fr))}.six button{font-size:15px;line-height:1.2;padding-inline:0}.six button span{display:block;padding:0 8px}
+.mid{justify-content:center;margin-top:18px}.src{font-size:14px;margin-top:36px}.src a{color:inherit}
+/* atelier */
+#work{height:100%;display:grid;grid-template-columns:minmax(220px,27vw) minmax(0,1fr) 150px;gap:14px;padding:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#side{display:flex;flex-direction:column;gap:12px;overflow:auto}
+#model{background:#fff;border-radius:14px;padding:4%;flex:0 1 auto;max-height:42vh;width:100%;aspect-ratio:1}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#count{font-size:16px}
+#dots{display:flex;gap:6px}#dots i{flex:1;height:8px;border-radius:9px;background:var(--card)}#dots i.on{background:var(--go)}
+#say{font-size:21px;line-height:1.3;flex:1}
+.pair{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:10px}.small button{padding:6px;font-size:15px}
+#stage{container-type:size;display:grid;place-items:center}
+#sheet{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;touch-action:none;cursor:crosshair;overflow:hidden}
+#sheet>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#trace path,.gr{fill:none;stroke:var(--blue);stroke-linecap:round;stroke-linejoin:round}#trace .dot{stroke-width:7;stroke-dasharray:3 17}#trace .wait{opacity:.35}#trace .band{stroke-width:46;opacity:.13}#trace .arr{stroke-width:10}
+#trace circle{fill:#1f9d63}#trace .end{fill:#d9263a}#trace .stop{fill:#fff}#trace text{fill:#fff;font:600 34px Fredoka,sans-serif;text-anchor:middle}
+.gr{stroke:#8fa0d8!important;stroke-width:2.5!important;stroke-dasharray:none;opacity:.6}
+#sheet.busy #tip{display:none}
+#hint{font-size:16px;line-height:1.3;background:var(--card);border-radius:18px;padding:10px 14px}#say{flex:none!important}#hint+.small{margin-top:auto}
+@keyframes pulse{50%{transform:scale(1.05);box-shadow:0 0 0 8px #d93a7c40}}#next.ok{animation:pulse 1s ease-in-out infinite}
+#tools{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:4px}
+#tools>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tools button{padding:0;min-height:46px;display:grid;place-items:center;border-radius:14px}
+#tools svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#kinds button[aria-pressed=true],#sizes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#sizes{grid-template-columns:repeat(3,1fr)!important}
+#sizes i{background:currentColor;border-radius:50%}
+#tools #cols{grid-template-columns:repeat(3,1fr)}#cols button{border:3px solid #fff;border-radius:50%;aspect-ratio:1;min-height:0;width:100%}
+#cols button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:0}
+@media(max-width:820px),(orientation:portrait){
+ #work{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ #side{display:grid;grid-template-columns:minmax(0,26vw) minmax(0,1fr);overflow:visible;align-content:start}
+ #side .top,#dots{grid-column:1/-1}#model{grid-row:3/7;max-height:none;align-self:start}#say{font-size:clamp(16px,2.6vw,21px)}
+ #tools{flex-flow:row wrap;justify-content:center;overflow:visible}#tools>div,#sizes{display:flex!important;flex-wrap:wrap;justify-content:center}
+ #tools button{width:48px}#cols button{width:34px!important;height:34px}
+ .free #side{display:block}
+}
+@media(max-width:900px){.six{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}#heroArt{max-width:300px;margin:auto}#cols button{width:30px!important;height:30px!important}}
+.free #model,.free #dots,.free .small,.free #back{display:none}.free .pair{grid-template-columns:1fr}
+@media print{@page{margin:0}body{background:#fff}body>*{display:none!important}#pr{display:block!important;width:100%;max-height:99vh;object-fit:contain}}
+/* fenêtres */
+dialog{border:0;border-radius:24px;padding:22px;background:var(--bg);color:var(--ink);width:min(560px,92vw);text-align:center}
+dialog::backdrop{background:#2d1b40b3}
+dialog h2{font-size:32px;margin-bottom:14px}
+dialog img{width:min(100%,56vh);background:#fff;border-radius:10px;margin:0 auto 16px;display:block}
+dialog .row{justify-content:center}dialog p{margin-bottom:14px}
+@keyframes d{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes e{from{stroke-dashoffset:-1}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:1;animation:d 1.1s ease-in-out both}.draw.rev{animation-name:e}
+@media(prefers-reduced-motion:reduce){.draw,#next.ok{animation:none}#tip{display:none}}
+</style></head><body>
+<main id="home">
+ <section class="hero"><div><div class="row" id="who" role="group" aria-label="Qui dessine ?"><button data-w="mini"></button><button data-w="maxi"></button><button id="names" class="link">Changer les prénoms</button></div><h1 id="title">Atelier de dessin</h1><p id="intro"></p>
+ <div class="row"><button class="go" id="start">Dessiner le poisson</button><button id="free">Feuille libre</button></div></div>
+ <div class="paper" id="heroArt"></div></section>
+ <div id="levels"></div>
+ <section id="lib"><h2>La grande bibliothèque</h2><p id="libN">Chargement des modèles…</p>
+ <div id="libUI" hidden><div class="row find"><input id="q" type="search" placeholder="Chercher : dragon, pizza, fusée…" aria-label="Chercher un modèle" autocomplete="off"><button class="go" id="luck">Surprise !</button></div>
+ <div id="cats" class="cats"></div><div id="libG" class="grid six"></div><p class="none" id="libE" hidden>Aucun modèle ne porte ce nom. Essaie un mot plus simple.</p><div class="row mid"><button id="more">Voir plus de modèles</button></div></div></section>
+ <h2>Mes dessins</h2><div id="album" class="grid"></div><p class="none" id="empty">Ton album est vide pour l'instant. Termine un dessin et il apparaîtra ici.</p>
+ <p class="src">Modèles de la grande bibliothèque : <a href="https://openmoji.org">OpenMoji</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, découpés en étapes. Noms : emojibase, licence MIT.</p>
+</main>
+<main id="work" hidden>
+ <section id="side">
+  <div class="top"><button id="quit">Accueil</button><span id="count"></span></div>
+  <div id="dots"></div>
+  <svg id="model" class="art" viewBox="0 0 1000 1000" role="img" aria-label="Modèle"></svg>
+  <p id="say" aria-live="polite"></p><p id="hint" hidden></p>
+  <div class="small"><button id="replay">Remontre-moi</button><button id="talk"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.500 6a8 8 0 0 1 0 12"/></svg> Écouter</button><button id="guide">Aide</button><button id="sheetA4" hidden>Coloriage à imprimer</button></div>
+  <div class="pair"><button id="back">Retour</button><button class="go" id="next">Suivant</button></div>
+ </section>
+ <section id="stage"><div id="sheet" class="paper"><canvas id="cC" width="1600" height="1600"></canvas><canvas id="cV" width="1600" height="1600"></canvas><canvas id="cL" width="1600" height="1600"></canvas><svg id="trace" viewBox="0 0 1000 1000" aria-hidden="true"></svg></div></section>
+ <section id="tools" aria-label="Outils">
+  <div id="kinds"></div><div id="sizes"></div><div id="cols"></div>
+  <div><button id="undo" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" aria-label="Refaire"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg></button><button id="wipe" aria-label="Tout effacer" style="grid-column:1/-1;width:auto;min-width:48px"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>
+ </section>
+</main>
+<img id="pr" alt="" hidden>
+<dialog id="dlgN"><h2>Qui dessine ici ?</h2><div class="names"><label>Pour la plus jeune (guidage trait par trait)<input id="n0" maxlength="24" autocomplete="off"></label><label>Pour la plus grande (quadrillage et esquisse)<input id="n1" maxlength="24" autocomplete="off"></label></div><p>Les prénoms restent sur cet appareil.</p><div class="row"><button id="nNo">Annuler</button><button class="go" id="nOk">Enregistrer</button></div></dialog>
+<dialog id="dlg"><h2 id="dT"></h2><p id="dP"></p><img id="dI" alt="Ton dessin"><div class="row" id="dB"></div></dialog>
+<script>{
+const $=i=>document.getElementById(i);
+/* ---------- formes ---------- */
+const ell=(x,y,a,b=a)=>{const k=.5523,A=a*k,B=b*k;return`M${x} ${y-b} C${x+A} ${y-b} ${x+a} ${y-B} ${x+a} ${y} C${x+a} ${y+B} ${x+A} ${y+b} ${x} ${y+b} C${x-A} ${y+b} ${x-a} ${y+B} ${x-a} ${y} C${x-a} ${y-B} ${x-A} ${y-b} ${x} ${y-b} Z`};
+// symétrie autour de x=500 (commandes absolues M L C uniquement)
+const mir=d=>d.replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g,(_,x,y)=>`${1000-x} ${y}`);
+const two=(...a)=>a.flatMap(d=>[d,mir(d)]);
+/* ---------- leçons : s = étapes [consigne, traits], f = couleurs du modèle ---------- */
+const L=[];
+const add=(id,n,v,s,f)=>L.push({id,n,v,s,f});
+{const b=ell(450,500,270,190),q='M700 430 C760 380 830 320 890 310 C870 400 860 440 830 500 C860 560 870 600 890 690 C830 680 760 620 700 570',h='M340 327 C380 220 500 200 600 240 C580 280 575 310 585 335',l='M400 687 C410 750 460 780 530 780 C515 740 515 710 525 682',n='M450 520 C520 470 580 530 540 600 C500 620 455 590 450 520';
+add('poisson','Poisson',1,[["Dessine un grand ovale couché, pour le corps.",[b]],["À droite, ajoute la queue en forme d'éventail.",[q]],["Mets une nageoire sur le dos et une petite sous le ventre.",[h,l]],["Fais un œil bien rond et un joli sourire.",[ell(300,450,42),ell(290,452,16),'M188 545 C215 575 250 580 275 560']],["Termine par l'ouïe, la nageoire, les écailles et les bulles.",['M385 385 C425 450 425 550 385 615',n,'M560 400 C590 420 590 450 560 470','M620 430 C650 450 650 480 620 500','M610 530 C640 550 640 575 610 595',ell(120,330,28),ell(80,230,19),ell(140,160,13)]]],[['#ffb01f',q],['#ffb01f',h],['#ffb01f',l],['#ff7a3c',b],['#ffb01f',n],['#fff',ell(300,450,42)],['#4a2545',ell(290,452,16)],['#bfe6ff',ell(120,330,28)],['#bfe6ff',ell(80,230,19)]])}
+{const w='M270 560 L330 860 C430 890 570 890 670 860 L730 560',a='M290 430 C200 430 190 540 270 560 C320 590 380 590 420 560 C460 590 540 590 580 560 C620 590 680 590 730 560 C810 540 800 430 710 430',b='M370 300 C290 300 280 400 290 430 C350 460 430 455 500 440 C570 455 650 460 710 430 C720 400 710 300 630 300',t='M460 178 C430 190 340 230 370 300 C430 330 570 330 630 300 C660 230 570 190 540 178',c=ell(500,140,54);
+add('cupcake','Cupcake',1,[["Commence par le petit moule en papier.",[w]],["Pose dessus une grosse vague de crème.",[a]],["Ajoute un deuxième étage de crème, un peu plus petit.",[b]],["Encore un étage, et une cerise tout en haut.",[t,c]],["Dessine la queue de la cerise, les plis du moule et les vermicelles.",['M505 86 C510 60 530 40 560 30','M365 586 L402 874','M460 584 L470 882','M540 584 L530 882','M635 586 L598 874','M350 370 L380 385','M470 360 L500 350','M600 385 L630 370','M290 490 L320 505','M430 500 L460 490','M560 505 L590 515','M690 495 L715 480','M440 250 L465 262','M545 262 L570 248']]],[['#59c3e8',w],['#ff9dbb',a],['#ffc1d3',b],['#ffe0ea',t],['#e8385d',c]])}
+{const s=ell(560,470,230),b='M345 552 C300 540 290 500 285 430 C280 340 150 340 140 440 C125 600 190 750 330 750 L800 750 C860 750 900 730 930 700 C870 690 790 680 735 619',c=ell(133,222,20),d=ell(283,222,20);
+add('escargot','Escargot',1,[["Trace un grand rond : c'est la coquille.",[s]],["Dans la coquille, dessine une spirale qui s'enroule.",['M782 535 C720 680 450 660 420 490 C400 350 540 290 630 350 C720 410 690 540 600 550 C520 555 500 480 540 450 C570 430 600 450 595 480']],["Fais le corps : la tête à gauche, la petite queue à droite.",[b]],["Ajoute deux antennes avec une boule au bout.",['M185 362 C180 310 160 270 141 241','M235 360 C240 310 255 270 275 241',c,d]],["Dessine les yeux, le sourire et un peu d'herbe.",[ell(185,430,12,16),ell(240,430,12,16),'M180 485 C200 510 230 510 250 485','M60 800 L960 800','M380 800 L365 770','M390 800 L398 762','M850 800 L840 772','M860 800 L872 768']]],[['#8fd46a','M60 800 L960 800 L960 850 L60 850 Z'],['#f6d29a',b],['#f6d29a',c],['#f6d29a',d],['#b06fd8',s],['#4a2545',ell(185,430,12,16)],['#4a2545',ell(240,430,12,16)]])}
+{const o='M250 600 C250 380 400 280 550 280 C700 280 850 380 850 600',r='M250 600 C215 600 215 655 250 655 L850 655 C885 655 885 600 850 600 Z',h='M260 510 C240 470 230 415 170 410 C90 400 60 470 75 530 C90 600 170 610 224 622',g='M300 655 L290 740 C290 772 400 772 400 740 L410 655',g2='M690 655 L700 740 C700 772 810 772 810 740 L800 655',q='M876 622 C910 625 940 640 955 670 C920 678 890 668 868 650',x='M480 400 L620 400 L670 480 L620 550 L480 550 L430 480 Z';
+add('tortue','Tortue',1,[["Dessine un grand arc, comme une colline.",[o]],["Ferme-le en bas avec une bande arrondie.",[r]],["Ajoute la tête, à gauche.",[h]],["Mets deux pattes et une petite queue pointue.",[g,g2,q]],["Fais l'œil, le sourire et les motifs de la carapace.",[ell(135,480,13,17),'M88 540 C110 565 140 565 160 545',x,'M480 400 L440 300','M620 400 L660 300','M430 480 L278 457','M670 480 L822 457','M480 550 L465 600','M620 550 L635 600']]],[['#8fd46a',h],['#8fd46a',g],['#8fd46a',g2],['#8fd46a',q],['#2fa58a',o],['#74d6b4',x],['#ffd33d',r],['#4a2545',ell(135,480,13,17)]])}
+{const t='M440 208 C480 197 520 197 560 208',k='M360 252 C270 330 290 520 500 520 C710 520 730 330 640 252',e='M360 252 C345 200 340 150 345 110 C385 135 420 170 440 208',b='M376 490 C310 600 280 720 300 860 C340 872 380 870 410 860',p='M420 700 C430 760 425 800 415 835 C400 885 500 885 500 850 L500 720',q='M704 800 C800 820 850 720 800 640 C770 590 820 560 850 600 C930 700 880 880 700 860',i='M368 225 C362 195 362 170 364 148 C385 163 402 182 415 205';
+add('chat','Chat',2,[["Trace la tête. Laisse deux trous en haut, pour les oreilles.",[k,t]],["Ferme les trous avec deux oreilles pointues.",two(e,i)],["Dessine les yeux, le nez en triangle et la bouche.",[...two(ell(420,360,20,28),'M500 438 C500 470 455 475 440 452'),'M480 415 L520 415 L500 438 Z']],["Ajoute les moustaches et trois rayures sur le front.",[...two('M350 420 L220 400','M350 445 L225 462','M468 218 L478 260'),'M500 212 L500 268']],["Fais le corps : deux lignes qui descendent en s'écartant.",two(b)],["Dessine les deux pattes de devant, bien serrées.",two(p)],["Termine par une longue queue qui s'enroule.",[q]]],[['#ff9f45',q],['#ff9f45','M376 490 C310 600 280 720 300 860 L700 860 C720 720 690 600 624 490 Z'],['#ff9f45',p],['#ff9f45',mir(p)],['#ff9f45',e],['#ff9f45',mir(e)],['#ffc7cf',i],['#ffc7cf',mir(i)],['#ff9f45',k],['#ff9f45','M360 252 L440 208 C480 197 520 197 560 208 L640 252 Z'],['#4a2545',ell(420,360,20,28)],['#4a2545',ell(580,360,20,28)],['#e8385d','M480 415 L520 415 L500 438 Z']])}
+{const e='M420 330 C340 200 340 60 400 60 C460 60 490 200 480 310',i='M428 270 C392 190 388 110 405 110 C430 110 445 190 446 262',k='M420 330 C300 380 290 600 500 600 C710 600 700 380 580 330',b='M385 576 C310 650 290 790 336 885',f='M336 900 C320 845 440 840 450 900 C450 932 350 936 336 900',c='M455 700 C465 780 485 850 500 880 C515 850 535 780 545 700 C520 682 480 682 455 700',l='M490 687 C462 665 458 640 468 615 C490 632 500 660 500 686',n='M478 495 C490 485 510 485 522 495 C515 515 485 515 478 495 Z',B='M385 576 C310 650 290 790 336 885 L664 885 C710 790 690 650 615 576 Z';
+add('lapin','Lapin',2,[["Commence par deux longues oreilles.",two(e)],["Dessine la tête ronde juste en dessous.",[k,'M480 310 C493 307 507 307 520 310']],["Ajoute l'intérieur des oreilles.",two(i)],["Fais les yeux, le nez, la bouche et les deux dents.",[...two(ell(420,450,22,28),'M500 535 C490 557 460 552 450 538'),n,'M500 511 L500 535','M482 552 L482 580 L518 580 L518 552','M500 552 L500 580']],["Dessine une carotte avec ses feuilles, sous le menton.",[c,...two(l),'M463 740 L485 745','M537 775 L515 780']],["Trace le corps tout autour.",two(b,'M352 665 C385 700 425 715 456 715','M330 720 C365 770 420 785 468 768')],["Termine par deux gros pieds.",[...two(f),'M450 900 L550 900']]],[['#e9dcd2',B],['#e9dcd2',f],['#e9dcd2',mir(f)],['#e9dcd2',e],['#e9dcd2',mir(e)],['#ffb3c4',i],['#ffb3c4',mir(i)],['#e9dcd2',k],['#5cbf5a',l],['#5cbf5a',mir(l)],['#ff8a2b',c],['#ff7d9a',n],['#fff','M482 552 L482 580 L518 580 L518 552 Z'],['#4a2545',ell(420,450,22,28)],['#4a2545',ell(580,450,22,28)]])}
+{const b='M500 332 C530 332 526 640 500 700 C474 640 470 332 500 332 Z',h=ell(500,295,36),u='M518 400 C600 200 850 130 880 260 C900 400 760 510 521 500',l='M520 520 C700 510 830 600 780 740 C730 850 590 780 513 640',p='M610 400 C660 290 790 220 815 285 C825 370 720 440 610 445 Z',c=ell(700,665,45),d=ell(610,600,22);
+add('papillon','Papillon',2,[["Dessine un petit rond pour la tête et un long corps fin.",[h,b]],["Fais deux grandes ailes en haut. Essaie de les faire pareilles !",two(u)],["Ajoute deux ailes plus petites en bas.",two(l)],["Mets deux antennes qui s'enroulent, et un sourire.",[...two('M515 262 C530 200 570 160 620 150 C648 148 645 182 622 178'),'M485 302 C492 312 508 312 515 302']],["Décore les ailes : le même motif des deux côtés.",two(p,c,d,ell(845,265,12))]],[['#8d6bea',u],['#8d6bea',mir(u)],['#ff7fb2',l],['#ff7fb2',mir(l)],['#ffd33d',p],['#ffd33d',mir(p)],['#fff',c],['#fff',mir(c)],['#ffd33d',d],['#ffd33d',mir(d)],['#5a4636',b],['#f0c69a',h]])}
+{const b='M500 140 C330 140 300 320 290 520 C280 760 360 860 500 860',y='M500 330 C470 260 380 260 370 350 C365 400 390 430 380 480 C330 620 370 800 500 800',w='M297 430 C220 500 170 600 190 690 C230 680 265 645 288 600',f='M391 832 C300 850 280 905 330 905 L450 905 C480 905 482 875 470 858',k='M460 392 C480 375 520 375 540 392 L500 440 Z',n='M485 490 L420 450 L420 545 L485 505';
+add('pingouin','Pingouin',2,[["Trace un grand corps arrondi, comme un œuf.",two(b)],["À l'intérieur, dessine le masque et le ventre blanc.",two(y)],["Fais deux yeux et un bec pointu.",[...two(ell(440,345,18,24)),k]],["Ajoute une aile de chaque côté.",two(w)],["Dessine deux pieds bien à plat.",two(f)],["Termine par un nœud papillon et des flocons.",[...two(n),ell(500,497,17,20),ell(150,220,14),ell(230,340,10),ell(850,200,14),ell(780,330,10),ell(880,470,12)]]],[['#33457f',w],['#33457f',mir(w)],['#ff9f2e',f],['#ff9f2e',mir(f)],['#33457f',b],['#33457f',mir(b)],['#fff',y],['#fff',mir(y)],['#ff9f2e',k],['#e8385d',n],['#e8385d',mir(n)],['#e8385d',ell(500,497,17,20)],['#4a2545',ell(440,345,18,24)],['#4a2545',ell(560,345,18,24)],...[[150,220,14],[230,340,10],[850,200,14],[780,330,10],[880,470,12]].map(a=>['#bfe6ff',ell(...a)])])}
+{const e='M255 400 C230 300 230 200 250 120 C330 150 390 210 420 275',i='M290 335 C275 280 275 230 285 190 C325 215 350 245 370 285',h='M255 400 C200 450 160 520 150 560 C260 590 330 660 420 760 C450 795 480 815 500 815',m='M150 560 C270 480 400 500 440 640 C446 670 450 690 456 712',n='M440 735 C460 702 540 702 560 735 C550 780 520 800 500 815 C480 800 450 780 440 735 Z',H='M255 400 C200 450 160 520 150 560 C260 590 330 660 420 760 C450 795 480 815 500 815 L500 268 L420 275 Z',M='M150 560 C270 480 400 500 440 640 C446 670 450 690 456 712 L500 815 C480 815 450 795 420 760 C330 660 260 590 150 560 Z';
+add('renard','Renard',3,[["Dessine deux grandes oreilles pointues, bien écartées.",two(e)],["Relie les oreilles, puis descends en pointe vers le museau.",['M420 275 C470 262 530 262 580 275',...two(h)]],["Trace deux courbes pour les joues blanches.",two(m)],["Ajoute le nez tout en bas et deux yeux.",[n,...two(ell(365,440,22,30))]],["Termine par l'intérieur des oreilles, la mèche et les moustaches.",[...two(i,'M330 610 L250 575','M345 650 L270 625'),'M455 300 L478 355 L500 312 L522 355 L545 300']]],[['#f27a2b',e],['#f27a2b',mir(e)],['#5a3a2e',i],['#5a3a2e',mir(i)],['#f27a2b',H],['#f27a2b',mir(H)],['#fff3e4',M],['#fff3e4',mir(M)],['#4a2545',n],['#4a2545',ell(365,440,22,30)],['#4a2545',ell(635,440,22,30)]])}
+{const k='M190 720 C200 440 420 230 650 290 C720 310 760 350 780 400 C820 410 870 435 880 460 C870 485 800 490 750 480',v='M750 480 C640 470 560 480 470 530 C370 590 300 680 270 750',q='M190 720 C120 710 70 750 50 810 C110 790 170 800 215 835 C230 865 260 900 310 910 C330 850 320 790 270 750',d='M313 403 C300 330 270 260 215 215 C300 205 370 260 391 335',p='M630 477 C640 570 610 640 560 680 C545 610 545 550 563 490',V='M190 720 C200 440 420 230 650 290 C720 310 760 350 780 400 C820 410 870 435 880 460 C870 485 800 490 750 480 C640 470 560 480 470 530 C370 590 300 680 270 750 Z',w='M440 880 C490 820 550 820 590 870 C640 820 700 820 740 870 C790 820 850 820 890 870';
+add('dauphin','Dauphin',3,[["Trace le dos en un seul grand geste, jusqu'au bec.",[k]],["Dessine le ventre : une courbe qui repart vers la queue.",[v]],["Ajoute la queue avec ses deux pointes.",[q]],["Mets un aileron sur le dos et une nageoire dessous.",[d,p]],["Fais l'œil et un grand sourire.",[ell(700,385,13,17),'M868 462 C800 460 755 455 730 428']],["Termine par les vagues, le soleil et les gouttes.",[w,ell(850,150,70),ell(400,760,14,20),ell(470,720,10,15),ell(360,860,10,15)]]],[['#ffd33d',ell(850,150,70)],['#3f8fe0',d],['#3f8fe0',q],['#5fabf0',V],['#3f8fe0',p],['#9adcf5',w+' L890 940 L440 940 Z'],['#4a2545',ell(700,385,13,17)],...[[400,760,14,20],[470,720,10,15],[360,860,10,15]].map(a=>['#9adcf5',ell(...a)])])}
+{const h='M430 300 C400 380 330 470 250 560 C210 610 220 690 280 700 C340 710 390 670 440 640 C480 620 520 610 545 590',c='M545 590 C560 680 540 790 480 900',o='M520 290 C510 220 530 170 570 130 C610 190 620 240 600 300',r='M440 293 L350 70 L500 284',m='M600 300 C700 290 780 360 770 450 C850 490 860 600 810 670 C870 740 870 840 840 900 L690 900 C680 840 710 770 660 700 C630 640 680 560 620 500 C590 430 640 380 600 300 Z',H='M430 300 C400 380 330 470 250 560 C210 610 220 690 280 700 C340 710 390 670 440 640 C480 620 520 610 545 590 C560 680 540 790 480 900 L690 900 C680 840 710 770 660 700 C630 640 680 560 620 500 C590 430 640 380 600 300 L520 290 Z',s='M160 200 L180 250 L232 254 L192 288 L206 340 L160 312 L114 340 L128 288 L88 254 L140 250 Z';
+add('licorne','Licorne',3,[["Trace la tête : du front jusqu'au museau, puis la joue.",[h]],["Ajoute l'oreille et le haut de la tête.",[o,'M430 300 C460 285 490 283 520 290']],["Dessine la corne, avec ses petites rayures.",[r,'M413 227 C430 236 445 232 457 222','M391 172 C402 179 412 176 421 171']],["Fais descendre le cou.",[c,'M480 900 L690 900']],["Dessine une grande crinière toute en vagues.",[m]],["Ajoute des mèches dans la crinière.",['M690 325 C720 420 680 480 710 560 C760 640 720 740 760 900','M770 450 C740 510 760 570 790 610']],["Termine par l'œil endormi, la narine, le sourire et une étoile.",['M400 440 C420 472 460 472 480 440','M410 458 L396 476','M440 466 L440 488','M470 458 L484 476',ell(268,620,9,13),'M280 668 C305 665 325 650 332 630',s]]],[['#fbeef7',H],['#fbeef7',o],['#ffd33d',r],['#c08bf0',m],['#ff9dc6','M690 325 C720 420 680 480 710 560 C760 640 720 740 760 900 L840 900 C870 840 870 740 810 670 C860 600 850 490 770 450 C780 390 745 345 690 325 Z'],['#ffd33d',s]])}
+{const w='M360 860 L360 440 L400 440 L400 480 L440 480 L440 440 L480 440 L480 480 L520 480 L520 440 L560 440 L560 480 L600 480 L600 440 L640 440 L640 860',t='M360 440 L360 380 L220 380 L220 860',r='M190 380 L290 170 L390 380 Z',k='M430 480 L430 300 L570 300 L570 480',R='M400 300 L500 100 L600 300 Z',d='M430 860 L430 700 C430 610 570 610 570 700 L570 860',f='M265 540 L265 490 C265 455 315 455 315 490 L315 540 Z',a='M290 170 L290 90 L350 112 L290 135',b='M500 100 L500 30 L560 52 L500 74',c='M710 170 L710 90 L770 112 L710 135';
+add('chateau','Château',3,[["Trace le mur avec ses créneaux : monte, avance, descends…",[w]],["Dessine une tour de chaque côté.",two(t)],["Pose un toit pointu sur chaque tour.",two(r)],["Ajoute le donjon au milieu, avec son grand toit.",[k,R]],["Dessine la porte arrondie et les fenêtres.",[d,...two(f),ell(500,380,28)]],["Termine par les drapeaux, le sol et les planches de la porte.",[a,b,c,'M90 860 L220 860','M780 860 L910 860','M360 860 L640 860','M477 636 L477 860','M523 636 L523 860','M390 560 L420 560','M590 600 L620 600','M250 640 L280 640','M730 700 L760 700']]],[['#8fd46a','M90 860 L910 860 L910 920 L90 920 Z'],['#f3e3c8',k],['#f3e3c8','M360 440 L360 860 L220 860 L220 380 L360 380 Z'],['#f3e3c8',mir('M360 440 L360 860 L220 860 L220 380 L360 380 Z')],['#fff0d6',w],['#e8385d',r],['#e8385d',mir(r)],['#8d6bea',R],['#a9683c',d],['#59c3e8',f],['#59c3e8',mir(f)],['#59c3e8',ell(500,380,28)],['#ffd33d',a],['#ffd33d',b],['#ffd33d',c]])}
+// joues roses et reflets dans les yeux des animaux
+for(const[id,joues,yeux]of[['poisson',[[245,515,24,16]],[[283,445,6]]],['escargot',[[160,462,15,10],[262,462,15,10]],[[188,425,4],[243,425,4]]],['tortue',[[172,522,17,12]],[[138,474,4]]],['chat',[[368,432,30,19],[632,432,30,19]],[[426,350,7],[586,350,7]]],['lapin',[[372,508,30,19],[628,508,30,19]],[[427,440,8],[587,440,8]]],['pingouin',[[410,405,22,15],[590,405,22,15]],[[445,337,6],[565,337,6]]],['renard',[[310,495,28,17],[690,495,28,17]],[[372,430,8],[642,430,8]]],['dauphin',[[690,428,22,14]],[[703,379,4]]],['licorne',[[395,540,34,22]],[]]])L.find(l=>l.id===id).f.push(...joues.map(a=>['#ff8fb5',ell(...a)]),...yeux.map(a=>['#fff',ell(...a)]));
+/* kawaii : même petit visage partout */
+const EY='#4a2545',eyes=(x,y,w)=>[ell(x-w,y,19,23),ell(x+w,y,19,23)],mou=(x,y)=>`M${x-26} ${y+18} C${x-24} ${y+42} ${x-4} ${y+42} ${x} ${y+20} C${x+4} ${y+42} ${x+24} ${y+42} ${x+26} ${y+18}`,
+ face=(x,y,w)=>[...eyes(x,y,w),mou(x,y)],faceF=(x,y,w)=>[[-1],[1]].flatMap(([g])=>[[EY,ell(x+g*w,y,19,23)],['#fff',ell(x+g*w+5,y-8,7)],['#ff8fb5',ell(x+g*(w+48),y+36,24,15)]]),
+ heart=(x,y,z)=>`M${x} ${y+z} C${x-2*z} ${y-.3*z} ${x-.7*z} ${y-1.3*z} ${x} ${y-.4*z} C${x+.7*z} ${y-1.3*z} ${x+2*z} ${y-.3*z} ${x} ${y+z} Z`,VIS="Fais le visage : deux yeux ronds et une petite bouche en forme de vague.";
+{const h='M500 230 C330 230 215 320 215 440 C215 560 340 620 500 620',g1='M279 301 C250 230 190 150 130 150 C85 165 130 270 236 356',g2='M228 372 C160 325 80 315 48 360 C40 412 130 440 215 440',g3='M219 470 C150 460 70 490 65 540 C80 592 180 580 257 544',b='M390 606 C350 680 350 800 410 850',B=b+' L590 850 C650 800 650 680 610 606 Z',a='M370 680 C320 675 285 715 308 750 C330 778 365 762 366 742',f='M410 850 C370 838 328 868 345 900 C370 926 442 912 455 860',q='M626 790 C720 800 780 760 800 670 C870 730 860 880 750 900 C710 908 680 900 657 885',v='M428 700 C430 660 570 660 572 700 C580 800 550 835 500 835 C450 835 420 800 428 700 Z';
+add('axolotl','Axolotl',5,[["Dessine une grosse tête toute ronde, un peu aplatie.",two(h)],["Ajoute trois branchies en plumes de chaque côté. C'est sa coiffure rigolote !",two(g1,g2,g3)],["Fais deux petits yeux bien écartés et une bouche en vague.",[...eyes(500,440,135),mou(500,455)]],["Dessine un petit corps dodu sous la tête.",[...two(b),'M455 860 C485 866 515 866 545 860']],["Ajoute deux bras et deux pieds tout ronds.",two(a,f)],["Fais une belle queue sur le côté.",[q]],["Termine par le ventre, les lignes des branchies et trois taches sur le front.",[v,...two('M155 185 L235 300','M85 370 L190 402','M100 545 L205 515'),ell(460,285,10),ell(500,270,10),ell(540,285,10)]]],[['#ff7fae',g1],['#ff7fae',mir(g1)],['#ff7fae',g2],['#ff7fae',mir(g2)],['#ff7fae',g3],['#ff7fae',mir(g3)],['#ffa3c6',q],['#ffbad4',a],['#ffbad4',mir(a)],['#ffbad4',B],['#ffe9f1',v],['#ffbad4',f],['#ffbad4',mir(f)],['#ffbad4',h],['#ffbad4',mir(h)],['#ff7fae',ell(460,285,10)],['#ff7fae',ell(500,270,10)],['#ff7fae',ell(540,285,10)],...faceF(500,440,135)])}
+{const c='M300 610 C170 610 160 460 280 445 C265 315 430 280 490 370 C560 285 725 330 710 450 C845 455 840 610 720 610 Z',H=[[330,720,34],[500,770,34],[670,720,34],[415,860,26],[585,860,26]].map(a=>heart(...a));
+add('nuage','Nuage câlin',5,[["Trace un nuage tout moelleux, avec des bosses.",[c]],[VIS,face(500,500,85)],["Dessine une pluie de petits cœurs.",H],["Termine par une étoile et des petits ronds.",['M790 170 L808 212 L853 216 L819 245 L830 289 L790 265 L750 289 L761 245 L727 216 L772 212 Z',ell(220,250,20),ell(160,330,12),ell(300,200,12)]]],[['#a9ddf7',c],...H.map((d,i)=>[i%2?'#c9a8ff':'#ff7fae',d]),['#ffd84d','M790 170 L808 212 L853 216 L819 245 L830 289 L790 265 L750 289 L761 245 L727 216 L772 212 Z'],['#fff',ell(220,250,20)],...faceF(500,500,85)])}
+{const g='M305 372 L345 850 C355 885 645 885 655 850 L695 372',t='M313 470 C375 435 440 500 500 468 C560 435 625 500 687 470',l='M270 355 C270 328 730 328 730 355 C730 385 270 385 270 355 Z',d='M305 333 C320 200 680 200 695 333',s='M525 234 L560 60 L612 72 L578 238',p=[[395,820],[450,790],[505,825],[560,790],[610,820],[420,745],[585,745]].map(a=>ell(...a,24)),T='M313 470 C375 435 440 500 500 468 C560 435 625 500 687 470 L655 850 C645 885 355 885 345 850 Z';
+add('bubbletea','Thé aux perles',5,[["Dessine le bord du gobelet, comme un ovale très plat.",[l]],["Trace le gobelet, plus étroit en bas.",[g]],["Ajoute un couvercle rond et une grosse paille.",[d,s]],["Dessine une vague : c'est le niveau du thé.",[t]],[VIS,face(500,590,75)],["Termine par les perles, tout au fond.",p]],[['#9adfe0',s],['#eef9ff',d],['#fff',g],['#e9b98c',T],['#c9a8ff',l],...p.map(x=>['#6b3f3a',x]),...faceF(500,590,75)])}
+{const o='M500 130 C400 130 380 270 330 400 C240 620 330 870 500 870',i='M500 190 C430 190 425 310 380 430 C305 620 370 812 500 812',n=ell(500,680,88);
+add('avocat','Avocat',5,[["Trace une grande poire bien dodue.",two(o)],["Refais la même forme à l'intérieur, plus petite.",two(i)],["Dessine un grand rond : le noyau.",[n]],[VIS,face(500,450,52)],["Ajoute deux petits bras, un reflet sur le noyau et des cœurs.",[...two('M292 560 C240 570 200 540 190 500'),'M445 650 C450 630 465 618 485 614',heart(200,250,34),heart(810,220,26)]]],[['#5fae4a',o],['#5fae4a',mir(o)],['#e6f0a0',i],['#e6f0a0',mir(i)],['#a9683c',n],['#ff7fae',heart(200,250,34)],['#ff7fae',heart(810,220,26)],...faceF(500,450,52)])}
+{const b='M325 300 C250 335 232 420 240 480 C255 660 400 850 500 870',l='M500 300 C440 220 340 220 285 270 C330 335 440 355 500 330',W=[[330,400],[670,400],[310,480],[690,480],[420,410],[580,410],[400,680],[500,710],[600,680],[450,775],[550,775]].map(([x,y])=>ell(x,y,8,12));
+add('fraise','Fraise',5,[["Dessine deux feuilles qui se touchent au milieu.",two(l)],["Ajoute la queue.",['M488 285 C486 250 470 220 450 195','M512 285 C510 250 500 215 482 185','M450 195 L482 185']],["Trace la fraise : large en haut, pointue en bas.",two(b)],[VIS,face(500,540,95)],["Termine par les petites graines, partout.",W]],[['#ff5f7e','M325 300 C250 335 232 420 240 480 C255 660 400 850 500 870 C600 850 745 660 760 480 C768 420 750 335 675 300 Z'],['#6cc65a',l],['#6cc65a',mir(l)],['#6cc65a','M488 285 C486 250 470 220 450 195 L482 185 C500 215 510 250 512 285 Z'],...W.map(d=>['#ffe37a',d]),...faceF(500,540,95)])}
+{const h=ell(500,500,280,240),e='M300 332 C215 290 200 165 290 155 C375 148 410 210 410 273',t='M330 520 C320 460 370 420 415 435 C455 455 450 530 415 565 C385 590 335 580 330 520 Z',n=ell(500,555,24,16),f=[[700,250],[748,285],[730,342],[670,342],[652,285]].map(a=>ell(...a,34));
+add('panda','Panda',5,[["Trace une grosse tête ronde.",[h]],["Ajoute deux oreilles rondes.",two(e)],["Dessine deux taches penchées, autour des yeux.",two(t)],["Fais les yeux dans les taches, puis le nez et la bouche.",[...two(ell(392,502,24)),n,'M500 571 L500 590','M462 598 C466 620 494 620 500 592 C506 620 534 620 538 598']],["Termine par une fleur près de l'oreille.",[...f,ell(700,300,24)]]],[['#4a4a5e',e],['#4a4a5e',mir(e)],['#fdfaf7',h],['#7a6f86',t],['#7a6f86',mir(t)],['#4a2545',ell(392,502,24)],['#4a2545',ell(608,502,24)],['#fff',ell(400,493,9)],['#fff',ell(616,493,9)],['#4a2545',n],['#ff8fb5',ell(320,615,30,18)],['#ff8fb5',ell(680,615,30,18)],...f.map(d=>['#ff9dc6',d]),['#ffd84d',ell(700,300,24)]])}
+{const c='M500 190 C300 190 160 340 170 490 C180 575 820 575 830 490 C840 340 700 190 500 190 Z',t='M345 550 C320 700 330 860 410 865 L590 865 C670 860 680 700 655 550',D=[ell(500,310,62,52),ell(310,390,42,46),ell(690,390,42,46),ell(420,455,26,22),ell(585,455,26,22)];
+add('champi','Champignon',5,[["Dessine un grand chapeau arrondi.",[c]],["Ajoute un pied bien dodu.",[t]],[VIS,face(500,670,65)],["Mets des pois sur le chapeau.",D],["Termine par l'herbe et deux petites étincelles.",['M200 865 L395 865','M605 865 L800 865','M250 865 L235 825','M262 865 L275 820','M740 865 L725 822','M752 865 L768 828','M170 180 L170 240','M140 210 L200 210','M840 160 L840 210','M815 185 L865 185']]],[['#fff3e0',t],['#ff6f8f',c],...D.map(d=>['#fff',d]),...faceF(500,670,65)])}
+{const t='M250 560 C220 330 340 190 500 190',p='M250 560 C225 640 180 690 120 680 C100 765 230 800 300 720 C310 805 420 820 440 730 C460 805 540 805 560 730 C580 820 690 805 700 720 C770 800 900 765 880 680 C820 690 775 640 750 560',B='M500 190 C340 190 220 330 250 560 C225 640 180 690 120 680 C100 765 230 800 300 720 C310 805 420 820 440 730 C460 805 540 805 560 730 C580 820 690 805 700 720 C770 800 900 765 880 680 C820 690 775 640 750 560 C780 330 660 190 500 190 Z',n='M640 215 C600 150 560 170 565 215 C570 262 610 260 640 215 C670 270 715 280 725 235 C730 185 690 165 640 215 Z';
+add('pieuvre','Pieuvre',5,[["Trace une grosse tête en forme de cloche.",two(t)],["Continue avec des tentacules qui ondulent.",[p]],[VIS,face(500,470,95)],["Pose un joli nœud sur sa tête.",[n]],["Termine par des ventouses et des bulles.",[ell(200,725,13),ell(370,750,13),ell(500,752,13),ell(630,750,13),ell(800,725,13),ell(150,330,26),ell(205,250,16),ell(860,400,22)]]],[['#c9a8ff',B],['#ff7fae',n],...[200,370,500,630,800].map((x,i)=>['#ffd1e3',ell(x,[725,750,752,750,725][i],13)]),['#c4ebff',ell(150,330,26)],['#c4ebff',ell(205,250,16)],['#c4ebff',ell(860,400,22)],...faceF(500,470,95)])}
+// points d'une courbe de Bézier, pour poser cils et tuiles exactement sur un trait
+const bz=(t,...p)=>{const u=1-t;return[0,1].map(i=>u*u*u*p[0][i]+3*u*u*t*p[1][i]+3*u*t*t*p[2][i]+t*t*t*p[3][i])};
+const R1=n=>Math.round(n*10)/10;
+{const T=[[140,540],[260,340],[620,290],[860,520]],B=[[140,540],[300,680],[640,720],[860,520]],cv=a=>`M${a[0]} C${a[1]} ${a[2]} ${a[3]}`.replace(/,/g,' '),
+ lash=(a,ts,n,dir)=>ts.map(t=>{const[x,y]=bz(t,...a),k=(t-.45)*n*1.300;return`M${R1(x)} ${R1(y)} C${R1(x+k*.2)} ${R1(y+dir*n*.4)} ${R1(x+k*.6)} ${R1(y+dir*n*.75)} ${R1(x+k)} ${R1(y+dir*n)}`}),
+ ir='M436 370 A145 145 0 1 0 564 372',ey=cv(T)+' C640 720 300 680 140 540 Z',br='M150 290 C330 120 640 100 900 250 C660 180 360 190 150 290 Z';
+add('oeil','Œil détaillé',4,[["Trace les deux paupières : une grande courbe en haut, une autre en bas.",[cv(T),cv(B)]],["Dessine l'iris. Son sommet est caché sous la paupière, c'est ce qui rend le regard naturel.",[ir]],["Ajoute la pupille et un reflet de lumière.",[ell(500,505,62),ell(552,450,24)]],["Dessine le pli de la paupière et le petit coin de l'œil.",['M165 445 C300 270 640 220 880 430','M172 512 C200 530 205 555 185 577']],["Pose les cils. Ils partent de la paupière et s'ouvrent en éventail.",[...lash(T,[.1,.2,.3,.4,.5,.6,.7,.8,.9],36,-1),...lash(B,[.3,.45,.6,.75,.88],30,1)]],["Trace des rayons fins dans l'iris, du bord vers la pupille.",[20,50,80,110,140,170,200,340].map(a=>{const q=a*Math.PI/180,c=Math.cos(q),z=Math.sin(q);return`M${R1(500+82*c)} ${R1(500+82*z)} L${R1(500+128*c)} ${R1(500+128*z)}`})],["Termine par le sourcil, avec quelques poils dans le sens de la pousse.",[br,'M300 225 L345 180','M400 190 L450 150','M520 172 L575 138','M650 178 L700 155']]],[['#f7d7bd','M140 540 C130 480 150 455 165 445 C300 270 640 220 880 430 L860 520 C620 290 260 340 140 540 Z'],['#fff',ey],['#46a58c',ir+' Z'],['#4a2545',ell(500,505,62)],['#fff',ell(552,450,24)],['#7a4a2b',br]])}
+{const Rr=(x,Y)=>`${x} ${R1(Y+(560-Y)*(x-450)/850)}`,G=(x,Y)=>`${x} ${R1(Y+(560-Y)*(450-x)/550)}`,
+ wl=`M450 380 L${G(200,380)} L${G(200,720)} L450 720`,wr=`M450 380 L${Rr(800,380)} L${Rr(800,720)} L450 720`,
+ roof=`M335 250 L700 367 L${Rr(800,380)}`,quad=(f,a,b,t,u)=>`M${f(a,t)} L${f(b,t)} L${f(b,u)} L${f(a,u)} Z`,
+ door=`M${Rr(560,720)} L${Rr(560,530)} L${Rr(645,530)} L${Rr(645,720)}`,w1=quad(Rr,690,765,480,600),w2=quad(G,280,375,470,610),ch='M530 312 L530 225 L590 240 L590 331',
+ tr=ell(105,470,62,92),gr='M335 250 L450 380 L'+G(200,380)+' Z';
+add('maison','Maison en 3D',4,[["Trace l'arête du mur, bien verticale, et la ligne d'horizon de chaque côté.",['M450 380 L450 720','M40 560 L200 560','M800 560 L960 560']],["Dessine les deux murs. Leurs lignes se rapprochent en s'éloignant : c'est la perspective.",[wl,wr]],["Pose le toit : la pointe est au-dessus du mur de gauche.",['M335 250 L450 380',`M335 250 L${G(200,380)}`,roof]],["Ajoute la porte et les fenêtres. Elles suivent la même pente que les murs.",[door,w1,w2]],["Dessine la cheminée, derrière le toit, avec sa fumée.",[ch,'M560 205 C540 170 590 150 565 115 C550 85 585 65 605 70']],["Trace les rangées de tuiles et les croisillons des fenêtres.",[.25,.5,.75].map(t=>`M${335+115*t} ${250+130*t} L${700+100*t} ${R1(367+(454.1-367)*t)}`).concat(`M${Rr(727,480)} L${Rr(727,600)}`,`M${Rr(690,540)} L${Rr(765,540)}`,`M${G(327,470)} L${G(327,610)}`,`M${G(280,540)} L${G(375,540)}`)],["Termine par le chemin, qui s'élargit vers toi, et un arbre.",[`M${Rr(560,720)} C560 780 480 830 420 920`,`M${Rr(645,720)} C680 780 700 850 700 920`,tr,'M95 562 L95 640 L117 640 L117 562']]],[['#c9ecff','M40 60 L960 60 L960 560 L40 560 Z'],['#9bd873','M40 560 L960 560 L960 920 L40 920 Z'],['#f0dcb6',`M${Rr(560,720)} C560 780 480 830 420 920 L700 920 C700 850 680 780 ${Rr(645,720)} Z`],['#7a4a2b','M95 562 L95 640 L117 640 L117 562 Z'],['#5fbf4b',tr],['#b5563c',ch],['#ffe9c4',wr+' Z'],['#f2cf97',wl+' Z'],['#f2cf97',gr],['#e8553d',`M335 250 L700 367 L${Rr(800,380)} L450 380 Z`],['#2467e8',door+' Z'],['#fff',w1],['#fff',w2]])}
+{const a='M425 310 C410 400 440 465 500 490 C560 465 595 400 580 300 C575 250 540 225 500 225 C450 225 425 260 425 310',b='M425 296 C340 285 300 360 330 440 C360 520 430 545 500 490',c='M580 296 C660 285 700 360 670 440 C640 520 570 545 500 490',d='M317 372 C235 395 235 520 315 570 C380 612 450 600 500 555',e='M683 372 C765 395 765 520 685 570 C620 612 550 600 500 555',s='M490 597 C486 700 500 800 480 930',S='M512 597 C508 700 522 800 502 930',f='M491 770 C400 690 300 700 240 780 C330 840 430 830 491 770',g='M512 720 C600 630 700 640 760 710 C680 780 590 780 512 720',h='M440 596 C420 625 400 640 385 665 C430 660 465 640 490 600',i='M560 596 C580 625 600 640 615 665 C570 660 535 640 512 600';
+add('rose','Rose',4,[["Commence par le cœur : une petite spirale serrée.",['M500 330 C480 335 470 305 495 295 C530 285 550 330 520 355 C480 380 440 345 455 300 C470 255 540 250 580 300']],["Entoure-la d'un premier pétale, en forme de coupe.",[a]],["Ajoute deux pétales qui se rejoignent en bas.",[b,c]],["Dessine deux grands pétales ouverts, derrière.",[d,e]],["Fais les sépales, ces petites feuilles pointues, puis la tige.",[h,i,s,S]],["Place deux feuilles, une plus haute que l'autre.",[f,g]],["Termine par les nervures et quelques plis sur les pétales.",['M491 770 C410 755 330 760 262 780','M400 757 L370 728','M385 758 L360 790','M512 720 C590 700 670 695 738 710','M610 701 L645 670','M620 700 L655 735','M350 400 C350 450 380 490 420 505','M650 400 C650 450 620 490 580 505','M282 440 C275 490 300 530 340 550','M718 440 C725 490 700 530 660 550']]],[['#4ea64a',s+' L502 930 C522 800 508 700 512 597 Z'],['#5fbf4b',f],['#5fbf4b',g],['#4ea64a',h],['#4ea64a',i],['#c92c50',d+' L500 490 Z'],['#c92c50',e+' L500 490 Z'],['#c92c50','M317 372 L500 555 L683 372 Z'],['#e8385d',b],['#e8385d',c],['#f7647f',a]])}
+{const fa='M330 400 C325 560 400 690 500 710',fr='M500 240 C470 330 400 375 330 400',ha='M500 130 C290 130 230 300 245 480 C255 600 235 690 200 780 C290 780 360 730 380 615',nk='M440 694 L440 770 C400 805 300 810 240 870',ir=ell(418,492,27,38),st='M655 300 L666 325 L693 328 L673 346 L679 373 L655 359 L631 373 L637 346 L617 328 L644 325 Z';
+const F='M330 400 C325 560 400 690 500 710 L500 240 C470 330 400 375 330 400 Z',H='M500 130 C290 130 230 300 245 480 C255 600 235 690 200 780 C290 780 360 730 380 615 C345 560 328 480 330 400 C400 375 470 330 500 240 Z',N='M440 694 L440 770 C400 805 300 810 240 870 L500 870 L500 694 Z';
+add('portrait','Portrait manga',4,[["Trace le visage : deux joues rondes qui finissent en menton.",two(fa)],["Place les yeux au milieu de la hauteur, avec un espace d'un œil entre les deux.",[...two('M368 484 C388 440 450 440 468 484',ir,'M392 536 C410 545 432 545 446 534')]],["Ajoute les pupilles et les reflets, tous du même côté.",[...two(ell(418,498,12,18)),ell(430,472,8,10),ell(594,472,8,10)]],["Dessine les sourcils, un tout petit nez et la bouche.",[...two('M366 428 C392 408 440 408 464 422'),'M496 572 L507 584','M460 632 C485 654 515 654 540 632']],["Fais la frange : deux mèches qui partent du milieu.",two(fr)],["Dessine les longs cheveux, de chaque côté du visage.",two(ha)],["Ajoute le cou et les épaules.",two(nk)],["Termine par des mèches et une barrette étoile.",[...two('M285 420 C290 560 285 660 250 750','M440 165 C370 200 320 260 300 330'),st]]],[['#ffe0c7',N],['#ffe0c7',mir(N)],['#ffe0c7',F],['#ffe0c7',mir(F)],['#8a4fc4',H],['#8a4fc4',mir(H)],['#4fc0ee',ir],['#4fc0ee',mir(ir)],['#4a2545',ell(418,498,12,18)],['#4a2545',ell(582,498,12,18)],['#fff',ell(430,472,8,10)],['#fff',ell(594,472,8,10)],['#ffd33d',st]])}
+const P=(d,c='',st='')=>`<path class="${c}" ${st} d="${d}"/>`;
+// tout passe en pastel, sauf les teintes très sombres qui prennent la couleur du trait
+const pas=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return v[0]+v[1]+v[2]<190?'#4a2545':'#'+v.map(x=>Math.round(x+(255-x)*.3).toString(16).padStart(2,'0')).join('')};
+const full=l=>l.f.map(([h,d,w])=>[h.length===4?h:pas(h),d,w]).map(([c,d,w])=>P(d,'f',w?`style="stroke:${c};stroke-width:${w}"`:`style="fill:${c};stroke:${c}"`)).join('')+l.s.flatMap(s=>s[1]).map(d=>P(d)).join('');
+const pic=l=>`<svg class="art" viewBox="0 0 1000 1000" aria-hidden="true">${full(l)}</svg>`;
+/* ---------- mémoire de l'appareil ---------- */
+const mem={draft:new Map,done:new Map};
+const dbp=new Promise(r=>{try{const q=indexedDB.open('atelier',1);q.onupgradeneeded=()=>{q.result.createObjectStore('draft');q.result.createObjectStore('done')};q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch{r(null)}});
+const put=async(s,k,v)=>{v===null?mem[s].delete(k):mem[s].set(k,v);const d=await dbp;if(!d)return false;return new Promise(r=>{try{const t=d.transaction(s,'readwrite');v===null?t.objectStore(s).delete(k):t.objectStore(s).put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch{r(false)}})};
+const load=async()=>{const d=await dbp;if(d)for(const s of['draft','done'])await new Promise(r=>{try{const q=d.transaction(s).objectStore(s).openCursor();q.onsuccess=()=>{const c=q.result;if(c){mem[s].set(c.key,c.value);c.continue()}else r()};q.onerror=()=>r()}catch{r()}})};
+/* ---------- accueil ---------- */
+const NOMS=['Petite artiste','Grande artiste'];let noms=[...NOMS];try{const n=JSON.parse(localStorage.getItem('atelier-noms'));if(Array.isArray(n)&&n.length===2)noms=n.map((x,i)=>String(x).slice(0,24)||NOMS[i])}catch{}
+let who='mini';try{if(localStorage.getItem('atelier-qui')==='maxi')who='maxi'}catch{}
+const star='<svg class="star" viewBox="0 0 24 24" aria-label="Déjà dessiné"><path d="m12 2 3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z" fill="#ffd33d" stroke="#4a2545" stroke-width="1.500" stroke-linejoin="round"/></svg>';
+const home=()=>{
+ const mine=[...mem.done].filter(d=>d[1].w===who),ok=new Set(mine.map(d=>d[1].l));
+ const big=who==='maxi',T=['Pour commencer','Un peu plus long','Grands défis',"Défis d'artiste",'Tout kawaii'],O=big?[5,4,3,2,1]:[5,1,2,3,4];
+ for(const b of $('who').querySelectorAll('[data-w]')){b.setAttribute('aria-pressed',b.dataset.w===who);b.textContent=noms[b.dataset.w==='maxi'?1:0]}
+ $('title').textContent=noms[big?1:0]===NOMS[big?1:0]&&/artiste/.test(NOMS[0])?'Atelier de dessin':'Atelier '+(/^[aeiouyhàâéèêëîïôûœ]/i.test(noms[big?1:0])?"d'":'de ')+noms[big?1:0];$('intro').textContent=big?"Observe le modèle et dessine-le à main levée. Le quadrillage t'aide à placer chaque trait.":'Choisis un modèle, pars du point vert, suis les flèches jusqu\'au point rouge, puis colorie comme tu veux.';
+ $('levels').innerHTML=O.map(v=>`<h2>${T[v-1]}</h2><div class="grid">${L.filter(l=>l.v===v).map(l=>`<button data-l="${l.id}">${pic(l)}${ok.has(l.id)?star:''}${l.n}</button>`).join('')}</div>`).join('');
+ const ord=O.flatMap(v=>L.filter(l=>l.v===v)),nx=ord.find(l=>!ok.has(l.id))||ord[0];$('start').textContent='Dessiner : '+nx.n.toLowerCase();$('start').onclick=()=>go(nx.id);$('heroArt').innerHTML=pic(nx);
+ const a=mine.sort((x,y)=>y[0]-x[0]);$('empty').hidden=a.length>0;$('album').replaceChildren(...a.map(([k,d])=>{const b=document.createElement('button'),i=new Image;i.src=d.img;i.alt='';b.append(i,d.n);b.onclick=()=>show(k,d);return b}));shelf()};
+$('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go(b.dataset.l)};
+$('who').onclick=e=>{const b=e.target.closest('[data-w]');if(b){who=b.dataset.w;try{localStorage.setItem('atelier-qui',who)}catch{}home()}};
+$('names').onclick=()=>{noms.forEach((n,i)=>$('n'+i).value=n);$('dlgN').showModal()};$('nNo').onclick=()=>$('dlgN').close();
+$('nOk').onclick=()=>{noms=NOMS.map((d,i)=>$('n'+i).value.trim()||d);try{localStorage.setItem('atelier-noms',JSON.stringify(noms))}catch{}$('dlgN').close();home()};
+$('free').onclick=()=>go('libre');
+/* ---------- grande bibliothèque (modeles.json : id, n nom, c rayon, k difficulté, t mots-clés, s étapes, f couleurs) ---------- */
+const CAT=['Animaux','Nature et météo','Gourmandises','Véhicules','Voyages et maisons','Personnages','Visages rigolos','Sport, jeux et musique','Fêtes et vêtements','Objets'];
+let lib=[],cat=0,shown=24;const plain=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const shelf=()=>{if(!lib.length)return;const q=plain($('q').value.trim()),up=who==='maxi'?-1:1,mine=new Set([...mem.done.values()].filter(d=>d.w===who).map(d=>d.l));
+ // les plus simples d'abord pour la plus jeune, les plus détaillés pour la plus grande
+ let a=q?lib.filter(l=>(' '+l.x).includes(' '+q)):lib.filter(l=>l.c===cat);a.sort((x,y)=>q?y.x.startsWith(q)-x.x.startsWith(q)||up*(x.k-y.k):up*(x.k-y.k));
+ $('libG').innerHTML=a.slice(0,shown).map(l=>`<button data-l="${l.id}">${pic(l)}${mine.has(l.id)?star:''}<span>${esc(l.n)}</span></button>`).join('');
+ $('libE').hidden=a.length>0;$('more').hidden=a.length<=shown;for(const b of $('cats').children)b.setAttribute('aria-pressed',!q&&+b.dataset.c===cat)};
+$('libG').onclick=$('levels').onclick;
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=+b.dataset.c;shown=24;$('q').value='';shelf()}};
+$('q').oninput=()=>{shown=24;shelf()};$('more').onclick=()=>{shown+=24;shelf()};
+$('luck').onclick=()=>{const s=[...lib].sort((x,y)=>x.k-y.k),h=s.length>>1,p=who==='maxi'?s.slice(h):s.slice(0,h);go(p[Math.floor(Math.random()*p.length)].id)};
+const getLib=async()=>{try{const r=await fetch('modeles.json');if(!r.ok)throw 0;const d=await r.json();for(const l of d){l.v=0;l.x=plain(l.n+' '+l.t)}lib=d;L.push(...d);
+ $('libN').textContent=`${d.length} modèles à dessiner, rangés par thème.`;$('cats').innerHTML=CAT.map((n,i)=>{const o=d.filter(l=>l.c===i);return`<button data-c="${i}">${pic(o[Math.floor(o.length/3)])}${n}</button>`}).join('');$('libUI').hidden=false;shelf()}catch{$('libN').textContent='Les modèles de la bibliothèque ne se sont pas chargés. Vérifie la connexion, puis rouvre la page.'}};
+/* ---------- outils ---------- */
+const K={crayon:['Crayon','<path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/>',[5,9,15]],feutre:['Feutre','<path d="M9 14 6 20h6l3-3M9 14l8-11 4 3-6 11zM4 20h2"/>',[22,42,70]],eau:['Aquarelle','<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 15a3 3 0 0 0 3 3"/>',[40,70,110]],gomme:['Gomme','<path d="m4 15 9-10 7 6-8 9H8zM9 10l7 6M12 20h8"/>',[24,50,90]]};
+const C=['#4a2545','#7a4a2b','#e8385d','#ff7a2b','#ffc21a','#5fbf4b','#1d8a72','#4fc0ee','#2467e8','#8d5be0','#ff8fbf','#f5c9a0','#9aa3b5','#ffffff','#ffd1e3','#d5c6ff','#b9ecd9','#fff0a3'],CN=['prune','marron','rouge','orange','jaune','vert','vert foncé','bleu ciel','bleu','violet','rose','beige','gris','blanc','rose pastel','lavande','menthe','jaune pastel'];
+let les=null,step=0,strokes=[],undone=[],kind='crayon',size=1,col=C[0],cur=null,pen=false,guide='trait',busy=false;
+const colouring=()=>!les||step>=les.s.length;
+$('kinds').innerHTML=Object.entries(K).map(([k,v])=>`<button data-k="${k}" aria-label="${v[0]}" title="${v[0]}"><svg viewBox="0 0 24 24">${v[1]}</svg></button>`).join('');
+$('sizes').innerHTML=['Fin','Moyen','Gros'].map((n,i)=>`<button data-s="${i}" aria-label="${n}"><i style="width:${7+i*7}px;height:${7+i*7}px"></i></button>`).join('');
+$('cols').innerHTML=C.map((c,i)=>`<button data-c="${c}" aria-label="${CN[i]}" style="background:${c}"></button>`).join('');
+const press=()=>{for(const[b,k,v]of[['kinds','k',kind],['sizes','s',String(size)],['cols','c',col]])for(const x of $(b).children)x.setAttribute('aria-pressed',x.dataset[k]===v);
+ for(const x of $('kinds').children)x.hidden=!colouring()&&/feutre|eau/.test(x.dataset.k);$('undo').disabled=!strokes.length;$('redo').disabled=!undone.length;$('wipe').disabled=!strokes.length};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;press()}};
+$('sizes').onclick=e=>{const b=e.target.closest('button');if(b){size=+b.dataset.s;press()}};
+$('cols').onclick=e=>{const b=e.target.closest('button');if(b){col=b.dataset.c;if(kind==='gomme')kind=colouring()&&les?'feutre':'crayon';press()}};
+/* ---------- dessin ---------- */
+const ctx={};for(const k of'CVL'){const c=$('c'+k).getContext('2d');c.setTransform(1.6,0,0,1.6,0,0);c.lineCap=c.lineJoin='round';ctx[k]=c}
+const clr=c=>c.clearRect(0,0,1000,1000);
+// p : points [x,y,pression] ; un trait se dessine morceau par morceau, sauf l'aquarelle (transparente, donc d'un bloc)
+const piece=(c,s,i)=>{const p=s.p,a=p[i],b=p[i-1]||a,z=p[i-2]||b;c.lineWidth=s.w*(s.k==='crayon'?.55+.9*b[2]:1);c.beginPath();c.moveTo((z[0]+b[0])/2,(z[1]+b[1])/2);c.quadraticCurveTo(b[0],b[1],(a[0]+b[0])/2,(a[1]+b[1])/2);c.stroke()};
+const tail=(c,s)=>{const p=s.p,n=p.length,a=p[n-1],b=p[n-2]||a;c.lineWidth=s.w*(s.k==='crayon'?.55+.9*a[2]:1);c.beginPath();c.moveTo((a[0]+b[0])/2,(a[1]+b[1])/2);c.lineTo(a[0]+.01,a[1]);c.stroke()};
+const targets=s=>s.k==='gomme'?(s.o?[ctx.C]:[ctx.C,ctx.L]):[s.k==='crayon'?ctx.L:ctx.C];
+const style=(c,s)=>{c.globalCompositeOperation=s.k==='gomme'?'destination-out':'source-over';c.strokeStyle=s.c;c.globalAlpha=1};
+const wash=(c,s)=>{const p=s.p;c.globalCompositeOperation='source-over';c.globalAlpha=.4;c.strokeStyle=s.c;c.lineWidth=s.w;c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)c.quadraticCurveTo(p[i-1][0],p[i-1][1],(p[i][0]+p[i-1][0])/2,(p[i][1]+p[i-1][1])/2);const e=p[p.length-1];c.lineTo(e[0]+.01,e[1]);c.stroke();c.globalAlpha=1};
+const paint=s=>{if(s.k==='eau')return wash(ctx.C,s);for(const c of targets(s)){style(c,s);for(let i=1;i<s.p.length;i++)piece(c,s,i);tail(c,s)}};
+const redraw=()=>{for(const k in ctx){ctx[k].globalCompositeOperation='source-over';clr(ctx[k])}strokes.forEach(x=>x.sk&&colouring()||paint(x))};
+const sheet=$('sheet');let box=null,raf=0;
+const pt=e=>[Math.round((e.clientX-box.left)/box.width*10000)/10,Math.round((e.clientY-box.top)/box.height*10000)/10,e.pointerType==='pen'&&e.pressure?Math.round(e.pressure*100)/100:.5];
+sheet.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='pen'){pen=true;if(cur&&cur.t!=='pen')drop()}
+ if(e.pointerType==='touch'&&pen)return; // la paume est ignorée dès qu'un stylet a servi
+ if(cur||e.button>0)return;e.preventDefault();box=sheet.getBoundingClientRect();try{sheet.setPointerCapture(e.pointerId)}catch{}
+ sheet.classList.add('busy');cur={id:e.pointerId,t:e.pointerType,s:{k:kind,c:col,w:K[kind][2][size],p:[pt(e)],n:step,...(les?.s[step]?.sk&&kind==='crayon'?{sk:1,c:'#cfc8d8'}:{}),o:kind==='gomme'&&!!les&&colouring()}}});
+const drop=()=>{cur=null;redraw()};
+sheet.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;const s=cur.s,l=e.getCoalescedEvents?.()??[];
+ for(const x of l.length?l:[e]){const q=pt(x),z=s.p[s.p.length-1];if(Math.hypot(q[0]-z[0],q[1]-z[1])<1.5)continue;s.p.push(q);if(s.k!=='eau')for(const c of targets(s)){style(c,s);piece(c,s,s.p.length-1)}}
+ if(s.k==='eau'&&!raf)raf=requestAnimationFrame(()=>{raf=0;clr(ctx.V);if(cur)wash(ctx.V,cur.s)})});
+const end=e=>{if(!cur||e.pointerId!==cur.id)return;const s=cur.s;cur=null;sheet.classList.remove('busy');clr(ctx.V);if(e.type==='pointercancel')return redraw();
+ if(s.k==='eau')wash(ctx.C,s);else for(const c of targets(s)){style(c,s);tail(c,s)}strokes.push(s);undone=[];keep();press();coach()};
+sheet.addEventListener('pointerup',end);sheet.addEventListener('pointercancel',end);
+for(const t of['touchstart','touchmove'])sheet.addEventListener(t,e=>e.preventDefault(),{passive:false});
+for(const t of['gesturestart','dblclick','contextmenu'])$('work').addEventListener(t,e=>e.preventDefault());
+const key=()=>who+':'+(les?les.id:'libre');
+const keep=()=>put('draft',key(),strokes.length||step?{strokes,step}:null);
+$('undo').onclick=()=>{if(cur||!strokes.length)return;undone.push(strokes.pop());redraw();keep();press();coach()};
+$('redo').onclick=()=>{if(cur||!undone.length)return;strokes.push(undone.pop());redraw();keep();press();coach()};
+$('wipe').onclick=()=>ask('Tout effacer ?','Tu repartiras avec une feuille blanche.',null,[['Non, je garde'],['Oui, effacer',()=>{strokes=[];undone=[];step=0;redraw();view();keep()},1]]);
+/* ---------- le professeur : trait par trait ---------- */
+const NS='http://www.w3.org/2000/svg',info=new Map;
+// mesure d'un trait ; un trait ouvert part toujours du haut ou de la gauche, comme on l'apprend en cours
+const geo=d=>{if(info.has(d))return info.get(d);const e=document.createElementNS(NS,'path');e.setAttribute('d',d);const n=e.getTotalLength(),N=24,p=[];for(let i=0;i<=N;i++){const q=e.getPointAtLength(n*i/N);p.push([q.x,q.y])}
+ const a=p[0],b=p[N],gap=Math.hypot(a[0]-b[0],a[1]-b[1]),closed=gap<12&&n>40,rev=!closed&&b[1]+b[0]*.6<a[1]+a[0]*.6;if(rev)p.reverse();
+ const g={d,n,p,closed,rev,straight:!closed&&gap>n*.985};if(info.size>400)info.clear();info.set(d,g);return g};
+const dist=(q,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*x+(q[1]-a[1])*y)/(x*x+y*y||1)));return Math.hypot(q[0]-a[0]-t*x,q[1]-a[1]-t*y)};
+// un trait est réussi si l'enfant est passé près d'au moins 75 % de ses points : on encourage, on ne note pas
+const traced=g=>{const m=strokes.filter(s=>s.n===step&&s.k!=='gomme'),tol=Math.min(42,Math.max(20,g.n*.2));let h=0;for(const q of g.p)if(m.some(({p})=>p.length===1?Math.hypot(q[0]-p[0][0],q[1]-p[0][1])<tol:p.some((b,i)=>i&&dist(q,p[i-1],b)<tol)))h++;return h>=g.p.length*.75};
+const advice=g=>g.n<90?'Un tout petit trait, léger.':g.closed?'Pars du point vert, suis les flèches et reviens au départ.':g.straight?"Un trait droit, du point vert au point rouge. Regarde l'arrivée, pas ton crayon.":g.n>500?"Du point vert au point rouge, d'un seul grand geste, sans lever la main.":'Pars du point vert, suis les flèches et arrête-toi au point rouge.';
+const grid=()=>[250,500,750].map(v=>`<path class="gr" d="M${v} 0V1000M0 ${v}H1000"/>`).join('');
+let told=false;
+const coach=()=>{const T=$('trace'),H=$('hint');$('next').classList.remove('ok');if(!les||colouring()){T.innerHTML='';H.hidden=true;return}
+ const G=les.s[step][1].map(geo);H.hidden=false;
+ if(guide!=='trait'){T.innerHTML=guide==='grille'?grid():'';H.textContent=les.s[step].sk?"Appuie à peine : l'esquisse s'effacera toute seule au moment des couleurs.":guide==='grille'?'Compare case par case : où commence le trait, et dans quelle case finit-il ?':'Compare les tailles et les espaces avant de tracer.';return}
+ const left=G.filter(g=>!traced(g)),g=left[0];
+ if(!g){T.innerHTML='';H.textContent='Super ! Tous les traits de cette étape sont faits.';$('next').classList.add('ok');if(!told&&who==='mini'){told=true;speak('Super ! Appuie sur le bouton rose.')}return}
+ const num=G.indexOf(g)+1,p=g.p,R=g.n<140?15:26,arrow=f=>{const k=Math.max(1,Math.round(24*f)),a=p[k-1],b=p[k];return`<path class="arr" transform="translate(${b[0]} ${b[1]}) rotate(${Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI})" d="M-20 -20L4 0L-20 20"/>`},sec=Math.max(1.4,Math.min(4,g.n/260));
+ T.innerHTML=left.slice(1).map(x=>P(x.d,'dot wait')).join('')+P(g.d,'band')+P(g.d,'dot')+(g.n>450?[.2,.45,.7,.9]:g.n>220?[.35,.72]:g.n>110?[.55]:[]).map(arrow).join('')+(g.closed?'':`<circle class="end" cx="${p[24][0]}" cy="${p[24][1]}" r="${R*.8}"/><rect class="stop" x="${p[24][0]-R*.3}" y="${p[24][1]-R*.3}" width="${R*.6}" height="${R*.6}"/>`)+`<circle cx="${p[0][0]}" cy="${p[0][1]}" r="${R}"/>`+(R>20?`<text x="${p[0][0]}" y="${p[0][1]+12}">${num}</text>`:'')
+ +`<g id="tip"><g><path d="M0 0L14 -38L74 -98L98 -74L38 -14Z" style="fill:#ffd84d;stroke:#4a2545;stroke-width:6"/><path d="M0 0L14 -38L38 -14Z" style="fill:#4a2545;stroke:#4a2545;stroke-width:4"/><animateMotion dur="${sec+.8}s" repeatCount="indefinite" calcMode="linear" keyTimes="0;${(sec/(sec+.8)).toFixed(2)};1" keyPoints="${g.rev?'1;0;0':'0;1;1'}" path="${g.d}"/></g></g>`;
+ H.textContent=(G.length>1?`Trait ${num} sur ${G.length}. `:'')+advice(g)};
+// la plus grande commence par l'esquisse : les formes simples cachées dans le dessin, comme dans un cours
+const sketch=l=>{const box=g=>[Math.min(...g.p.map(q=>q[0])),Math.min(...g.p.map(q=>q[1])),Math.max(...g.p.map(q=>q[0])),Math.max(...g.p.map(q=>q[1]))],B=[];
+ for(const st of l.s.slice(0,5)){const G=st[1].map(geo),used=new Set;G.forEach((g,i)=>{if(used.has(i))return;let b=box(g);const j=G.findIndex((o,m)=>m>i&&!used.has(m)&&Math.abs(o.n-g.n)<4&&(()=>{const c=box(o);return Math.abs(b[0]+c[2]-1000)<6&&Math.abs(b[1]-c[1])<6&&Math.min(Math.abs(c[0]-b[2]),Math.abs(b[0]-c[2]))<40})());
+  if(j>=0){used.add(j);const c=box(G[j]);b=[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[2]),Math.max(b[3],c[3])]}B.push({b,r:!/[cqastz]/i.test(g.d)||!/[cqas]/i.test(g.d)})})}
+ const A=o=>(o.b[2]-o.b[0])*(o.b[3]-o.b[1]),keep=[];for(const o of B.filter(o=>Math.min(o.b[2]-o.b[0],o.b[3]-o.b[1])>90).sort((x,y)=>A(y)-A(x))){if(keep.length<4&&!keep.some(k=>o.b.every((v,i)=>Math.abs(v-k.b[i])<70)))keep.push(o)}
+ if(!keep.length)return l;const f=keep.map(({b,r})=>{const q=b.map(Math.round);return r?`M${q[0]} ${q[1]} L${q[2]} ${q[1]} L${q[2]} ${q[3]} L${q[0]} ${q[3]} Z`:ell((q[0]+q[2])/2,(q[1]+q[3])/2,(q[2]-q[0])/2,(q[3]-q[1])/2)});
+ const t=["L'esquisse : place d'abord les formes simples cachées dans le dessin, très légèrement.",f];t.sk=1;return{...l,s:[t,...l.s]}};
+/* ---------- étapes ---------- */
+const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(typeof t==='string'?t:$('say').textContent+' '+($('hint').hidden?'':$('hint').textContent));u.lang='fr-FR';u.rate=.9;speechSynthesis.speak(u)}catch{}};
+// Safari n'autorise la voix qu'après un premier appui : on l'ouvre avec une phrase muette
+addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}},{once:true,capture:true});
+const auto=()=>{if(who==='mini')speak()};
+const model=()=>{if(!les)return;$('model').innerHTML=colouring()?full(les):les.s.slice(0,step).filter(x=>!x.sk).flatMap(s=>s[1]).map(d=>P(d,'','style="opacity:.45"')).join('')+les.s[step][1].map((d,i,a)=>P(d,geo(d).rev?'draw rev':'draw',`pathLength="1" style="stroke:var(--blue);stroke-width:17;animation-delay:${i*(a.length>4?.4:.9)}s"`)).join('')+(guide==='grille'?grid():'')};
+const view=()=>{$('work').classList.toggle('free',!les);const c=colouring(),n=les?les.s.length:0;
+ $('count').textContent=les?(c?'Couleurs':`Étape ${step+1} sur ${n}`):'Feuille libre';
+ $('dots').innerHTML=les?Array.from({length:n+1},(_,i)=>`<i class="${i<=step?'on':''}"></i>`).join(''):'';
+ $('say').textContent=!les?'Dessine tout ce que tu veux.':c?'Bravo, le dessin est là ! Maintenant, colorie-le avec les couleurs que tu aimes.':les.s[step][0];
+ told=false;coach();
+ $('back').disabled=step===0;$('next').innerHTML=!les||c?"J'ai fini !":(step===n-1?'Colorier':'Suivant')+' <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+ $('replay').hidden=$('guide').hidden=c;$('guide').textContent={trait:'Aide : trait par trait',grille:'Aide : quadrillage',rien:'Sans aide'}[guide];$('sheetA4').hidden=!les||!canOut();$('sheetA4').textContent=c?'Partager mon coloriage':'Coloriage à imprimer';model();press()};
+const move=n=>{const was=colouring();step=n;const now=colouring();if(was!==now){kind=now?'feutre':'crayon';if(now&&col===C[0])col=C[2];if(!now)col=C[0]}try{speechSynthesis.cancel()}catch{}undone=[];keep();redraw();view();auto()};
+$('next').onclick=()=>colouring()?finish():move(step+1);
+$('back').onclick=()=>move(step-1);
+$('replay').onclick=()=>{model();coach()};$('talk').onclick=speak;$('talk').hidden=!('speechSynthesis'in window);
+$('guide').onclick=()=>{guide={trait:'grille',grille:'rien',rien:'trait'}[guide];view()};
+$('quit').onclick=()=>go('');
+const finish=async()=>{if(busy)return;if(!strokes.length)return ask('La feuille est vide','Dessine d\'abord quelque chose, puis reviens ici.',null,[["D'accord"]]);
+ busy=true;const o=document.createElement('canvas');o.width=o.height=1200;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);x.drawImage($('cC'),0,0,1200,1200);x.drawImage($('cL'),0,0,1200,1200);
+ const k=Date.now(),d={w:who,l:les?les.id:'libre',n:les?les.n:'Feuille libre',img:o.toDataURL('image/png')},ok=await put('done',k,d);await put('draft',key(),null);strokes=[];step=0;busy=false;go('');
+ show(k,d,les0(d.l)?'Bravo !':'Quel beau dessin !',ok?'Ton dessin est rangé dans ton album.':"Cet appareil n'a pas pu garder le dessin. Enregistre l'image avant de fermer la page.")};
+const les0=i=>L.find(l=>l.id===i);
+/* ---------- fenêtres ---------- */
+const ask=(t,p,img,btns)=>{$('dT').textContent=t;$('dP').textContent=p;$('dP').hidden=!p;$('dI').hidden=!img;if(img)$('dI').src=img;$('dB').replaceChildren(...btns.map(([n,f,g])=>{const b=document.createElement('button');b.textContent=n;if(g)b.className='go';b.onclick=()=>{if(f?.(b)!==false)$('dlg').close()};return b}));if(!$('dlg').open)$('dlg').showModal()};
+let dl=null;
+// ouverte directement dans Safari, la page peut partager et imprimer ; dans claude.ai elle ne peut qu'enregistrer un fichier
+const solo=window.top===window.self,canOut=()=>!!dl||solo;
+const out=async(data,filename,print)=>{try{if(dl)return void await dl.save({filename,data});const f=new File([data],filename,{type:'image/png'});
+ if(print&&!navigator.standalone){const u=URL.createObjectURL(data);$('pr').src=u;await $('pr').decode();window.print();return}
+ if(navigator.canShare?.({files:[f]}))return void await navigator.share({files:[f]});
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}catch{}};
+/* A4 : le cadre de l'appli interdit l'impression directe, on fabrique donc une feuille prête à imprimer */
+const a4=async(src,titre)=>{const i=new Image;i.src=src;await i.decode();const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.drawImage(i,70,190,1100,1100);x.fillStyle='#4a2545';x.textAlign='center';x.font='600 52px Fredoka, sans-serif';x.fillText(titre,620,1440);return fetch0(c.toDataURL('image/png'))};
+const who2=()=>noms[who==='maxi'?1:0];
+$('sheetA4').onclick=()=>{if(colouring()){const o=document.createElement('canvas');o.width=o.height=1200;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);x.drawImage($('cL'),0,0,1200,1200);return show(Date.now(),{l:'coloriage-'+les.id,n:les.n,img:o.toDataURL('image/png')},'Mon coloriage','Voici ton dessin sans les couleurs, à colorier sur papier.')}const v=`<svg xmlns="${NS}" viewBox="0 0 1000 1000" width="1100" height="1100"><g fill="none" stroke="#222" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${les0(les.id).s.flatMap(x=>x[1]).map(d=>`<path d="${d}"/>`).join('')}</g></svg>`;a4('data:image/svg+xml,'+encodeURIComponent(v),les.n).then(data=>out(data,`coloriage-${les.id}.png`,true)).catch(()=>{})};
+try{window.claude?.use?.('downloads').then(d=>{dl=d;if(les)$('sheetA4').hidden=!canOut()}).catch(()=>{})}catch{}
+const show=(k,d,t=d.n,p='')=>{const b=[['Fermer',null,1]];
+ if(canOut())b.unshift(['Imprimer (A4)',()=>{a4(d.img,`${d.n}, par ${who2()}`).then(data=>out(data,`a-imprimer-${d.l}.png`,true)).catch(()=>{});return false}],['Partager',()=>{fetch0(d.img).then(data=>out(data,`${d.l}-${new Date(k).toLocaleDateString('sv')}.png`));return false}]);
+ if(p==='')b.unshift(['Jeter',()=>{ask('Jeter ce dessin ?','Il disparaîtra de ton album pour toujours.',d.img,[['Non, je garde',null,1],['Oui, jeter',()=>{put('done',k,null);home()}]]);return false}]);
+ ask(t,(p?p+' ':'')+(!dl&&solo?'':dl?'Partager et Imprimer enregistrent une image : ouvre-la, touche Partager, puis choisis un contact ou Imprimer.':"Garde le doigt appuyé sur l'image pour la partager ou l'enregistrer."),d.img,b)};
+const fetch0=async u=>{const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:'image/png'})};
+/* ---------- navigation ---------- */
+const go=h=>{if(location.hash.slice(1)===h)return route();location.hash=h||'accueil'};
+const route=()=>{const h=location.hash.slice(1),l=les0(h),w=!!l||h==='libre';cur=null;try{speechSynthesis.cancel()}catch{}
+ $('home').hidden=w;$('work').hidden=!w;if(!w){home();return}
+ les=l?who==='maxi'?sketch(l):l:null;const d=mem.draft.get(key());strokes=d?d.strokes.slice():[];step=les?Math.min(d?.step||0,les.s.length):0;undone=[];size=1;guide=who==='mini'?'trait':'grille';kind=les&&colouring()?'feutre':'crayon';col=les&&colouring()?C[2]:C[0];scrollTo(0,0);redraw();view();auto()};
+addEventListener('hashchange',route);
+load().then(async()=>{const m=location.hash.startsWith('#m-');if(!m)route();await getLib();if(m)route()});
+}</script><script>navigator.serviceWorker?.register('sw.js').catch(()=>{})</script></body></html>
